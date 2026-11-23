@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class FenBoardDeserializer implements BoardDeserializer {
-    private static final int Top_Rank = 7;
+    private static final int topRank = 7;
 
     @Override
     public Board deserialize(String fen) {
@@ -24,7 +24,7 @@ public class FenBoardDeserializer implements BoardDeserializer {
         String[] rows = placement.split("/");
         Map<Square, Piece> pieces = new HashMap<>();
         for (int row = 0; row < rows.length; row++) {
-            pieces.putAll(piecesIn(rows[row], Top_Rank - row));
+            pieces.putAll(piecesIn(rows[row], topRank - row));
         }
         return pieces;
     }
