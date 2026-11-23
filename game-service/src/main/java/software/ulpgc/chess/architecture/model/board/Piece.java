@@ -1,8 +1,25 @@
 package software.ulpgc.chess.architecture.model.board;
 
 public enum Piece {
-    WhitePawn, WhiteKnight, WhiteBishop, WhiteRook, WhiteQueen, WhiteKing,
-    BlackPawn, BlackKnight, BlackBishop, BlackRook, BlackQueen, BlackKing;
+    WhitePawn('P'), WhiteKnight('N'), WhiteBishop('B'), WhiteRook('R'), WhiteQueen('Q'), WhiteKing('K'),
+    BlackPawn('p'), BlackKnight('n'), BlackBishop('b'), BlackRook('r'), BlackQueen('q'), BlackKing('k');
+
+    private final char symbol;
+
+    Piece(char symbol) {
+        this.symbol = symbol;
+    }
+
+    public char symbol() {
+        return symbol;
+    }
+
+    public static Piece fromSymbol(char symbol) {
+        for (Piece piece : values()) {
+            if (piece.symbol == symbol) return piece;
+        }
+        throw new IllegalArgumentException("Unknown piece symbol: " + symbol);
+    }
 
     public boolean isWhite() {
         return this.name().startsWith("White");

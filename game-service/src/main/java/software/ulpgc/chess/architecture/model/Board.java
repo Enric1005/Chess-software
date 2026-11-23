@@ -10,6 +10,10 @@ import static java.util.Map.entry;
 
 public record Board(Map<Square, Piece> pieces) {
 
+    public Board {
+        pieces = Map.copyOf(pieces);
+    }
+
     public static Board initial() {
         return new Board(initialPieces());
     }
@@ -18,7 +22,7 @@ public record Board(Map<Square, Piece> pieces) {
         Map<Square, Piece> newPieces = new HashMap<>(this.pieces);
         Piece movingPiece = newPieces.remove(from);
         newPieces.put(to, movingPiece);
-        return new Board(Map.copyOf(newPieces));
+        return new Board(newPieces);
     }
 
     private static Map<Square, Piece> initialPieces() {
