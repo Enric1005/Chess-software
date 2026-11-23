@@ -1,4 +1,4 @@
-package software.ulpgc.chess.architecture.domain;
+package software.ulpgc.chess.architecture.domain.rules;
 
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;

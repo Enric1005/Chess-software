@@ -2,10 +2,10 @@ package software.ulpgc.architecture.domain;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.domain.MoveValidator;
-import software.ulpgc.chess.architecture.domain.NotCapturingOwnPieceRule;
-import software.ulpgc.chess.architecture.domain.OriginOccupiedRule;
-import software.ulpgc.chess.architecture.domain.Rule;
-import software.ulpgc.chess.architecture.domain.TurnRule;
+import software.ulpgc.chess.architecture.domain.rules.NotCapturingOwnPieceRule;
+import software.ulpgc.chess.architecture.domain.rules.OriginOccupiedRule;
+import software.ulpgc.chess.architecture.domain.rules.Rule;
+import software.ulpgc.chess.architecture.domain.rules.TurnRule;
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;
 

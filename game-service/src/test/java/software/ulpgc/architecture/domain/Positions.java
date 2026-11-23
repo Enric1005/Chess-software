@@ -12,20 +12,20 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-final class Positions {
+public final class Positions {
 
     private Positions() {
     }
 
-    static Position initial() {
+    public static Position initial() {
         return new Position(Board.initial(), new State(Color.White, Set.of(), Optional.empty(), 0, 1));
     }
 
-    static Position with(Color side, Map<Square, Piece> pieces) {
+    public static Position with(Color side, Map<Square, Piece> pieces) {
         return new Position(new Board(pieces), new State(side, Set.of(), Optional.empty(), 0, 1));
     }
 
-    static Move move(String from, String to) {
+    public static Move move(String from, String to) {
         return new Move(Square.of(from), Square.of(to));
     }
 }

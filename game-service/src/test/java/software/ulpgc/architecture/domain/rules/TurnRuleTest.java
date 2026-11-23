@@ -1,8 +1,8 @@
-package software.ulpgc.architecture.domain;
+package software.ulpgc.architecture.domain.rules;
 
 import org.junit.jupiter.api.Test;
-import software.ulpgc.chess.architecture.domain.Rule;
-import software.ulpgc.chess.architecture.domain.TurnRule;
+import software.ulpgc.chess.architecture.domain.rules.Rule;
+import software.ulpgc.chess.architecture.domain.rules.TurnRule;
 import software.ulpgc.chess.architecture.model.board.Color;
 import software.ulpgc.chess.architecture.model.board.Piece;
 import software.ulpgc.chess.architecture.model.board.Square;

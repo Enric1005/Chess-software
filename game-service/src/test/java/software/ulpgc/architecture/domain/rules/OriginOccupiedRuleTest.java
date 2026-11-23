@@ -1,8 +1,8 @@
-package software.ulpgc.architecture.domain;
+package software.ulpgc.architecture.domain.rules;
 
 import org.junit.jupiter.api.Test;
-import software.ulpgc.chess.architecture.domain.OriginOccupiedRule;
-import software.ulpgc.chess.architecture.domain.Rule;
+import software.ulpgc.chess.architecture.domain.rules.OriginOccupiedRule;
+import software.ulpgc.chess.architecture.domain.rules.Rule;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static software.ulpgc.architecture.domain.Positions.initial;
@@ -23,6 +23,6 @@ class OriginOccupiedRuleTest {
 
     @Test
     void explainsTheViolation() {
-        assertThat(rule.reason()).isEqualTo("There is no piece on the origin square");
+        assertThat(rule.reason()).isEqualTo("No hay una pieza en la casilla que quieres desplazar");
     }
 }
