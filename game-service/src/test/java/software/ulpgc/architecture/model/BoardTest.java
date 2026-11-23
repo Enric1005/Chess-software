@@ -41,4 +41,13 @@ class BoardTest {
 
         assertThat(after.pieces()).containsExactly(Map.entry(Square.of("d8"), Piece.WhiteQueen));
     }
+
+    @Test
+    void tellsWhetherASquareIsOccupiedAndByWhichPiece() {
+        Board board = Board.initial();
+
+        assertThat(board.isOccupied(Square.of("e1"))).isTrue();
+        assertThat(board.isOccupied(Square.of("e4"))).isFalse();
+        assertThat(board.pieceAt(Square.of("e1"))).isEqualTo(Piece.WhiteKing);
+    }
 }

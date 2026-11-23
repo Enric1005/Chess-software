@@ -18,6 +18,14 @@ public record Board(Map<Square, Piece> pieces) {
         return new Board(initialPieces());
     }
 
+    public boolean isOccupied(Square square) {
+        return pieces.containsKey(square);
+    }
+
+    public Piece pieceAt(Square square) {
+        return pieces.get(square);
+    }
+
     public Board move(Square from, Square to) {
         Map<Square, Piece> newPieces = new HashMap<>(this.pieces);
         Piece movingPiece = newPieces.remove(from);

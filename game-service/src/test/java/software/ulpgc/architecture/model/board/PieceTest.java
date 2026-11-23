@@ -1,5 +1,6 @@
 package software.ulpgc.architecture.model.board;
 
+import software.ulpgc.chess.architecture.model.board.Color;
 import software.ulpgc.chess.architecture.model.board.Piece;
 import org.junit.jupiter.api.Test;
 
@@ -24,5 +25,11 @@ class PieceTest {
     @Test
     void rejectsUnknownSymbol() {
         assertThatThrownBy(() -> Piece.fromSymbol('x')).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void knowsItsColor() {
+        assertThat(Piece.WhiteRook.color()).isEqualTo(Color.White);
+        assertThat(Piece.BlackPawn.color()).isEqualTo(Color.Black);
     }
 }

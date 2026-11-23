@@ -21,6 +21,10 @@ public enum Piece {
         throw new IllegalArgumentException("Unknown piece symbol: " + symbol);
     }
 
+    public Color color() {
+        return isWhite() ? Color.White : Color.Black;
+    }
+
     public boolean isWhite() {
         return this.name().startsWith("White");
     }
