@@ -10,6 +10,11 @@ import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;
 
 import java.util.List;
+import software.ulpgc.chess.architecture.domain.rules.KingSafetyRule;
+import software.ulpgc.chess.architecture.model.board.Color;
+import software.ulpgc.chess.architecture.model.board.Piece;
+import software.ulpgc.chess.architecture.model.board.Square;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static software.ulpgc.architecture.domain.Positions.initial;
@@ -75,5 +80,34 @@ class MoveValidatorTest {
                 return reason;
             }
         };
+    }
+
+    @Test
+    void completeValidatorAcceptsLegalOpeningMoves() {
+        MoveValidator complete = StandardRules.validator();
+
+        assertThat(complete.isValid(initial(), move("e2", "e4"))).isTrue();
+        assertThat(complete.isValid(initial(), move("g1", "f3"))).isTrue();
+    }
+
+    @Test
+    void completeValidatorReportsEachKindOfViolation() {
+        MoveValidator complete = StandardRules.validator();
+
+        assertThat(complete.firstViolation(initial(), move("e4", "e5"))).contains(new OriginOccupiedRule().reason());
+        assertThat(complete.firstViolation(initial(), move("e7", "e5"))).contains(new TurnRule().reason());
+        assertThat(complete.firstViolation(initial(), move("a1", "a2"))).contains(new NotCapturingOwnPieceRule().reason());
+        assertThat(complete.firstViolation(initial(), move("a1", "a3"))).contains(StandardRules.movementRule().reason());
+    }
+
+    @Test
+    void completeValidatorRejectsMovingAPinnedPiece() {
+        MoveValidator complete = StandardRules.validator();
+        Position pinned = Positions.with(Color.White, Map.of(
+                Square.of("e1"), Piece.WhiteKing,
+                Square.of("e2"), Piece.WhiteBishop,
+                Square.of("e8"), Piece.BlackRook));
+
+        assertThat(complete.firstViolation(pinned, move("e2", "d3"))).contains(new KingSafetyRule((position, color) -> true).reason());
     }
 }
