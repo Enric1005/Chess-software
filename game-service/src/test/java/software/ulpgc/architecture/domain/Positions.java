@@ -1,6 +1,7 @@
 package software.ulpgc.architecture.domain;
 
 import software.ulpgc.chess.architecture.model.Board;
+import software.ulpgc.chess.architecture.model.CastlingRight;
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;
 import software.ulpgc.chess.architecture.model.State;
@@ -27,5 +28,9 @@ public final class Positions {
 
     public static Move move(String from, String to) {
         return new Move(Square.of(from), Square.of(to));
+    }
+
+    public static Position with(Color side, Map<Square, Piece> pieces, Set<CastlingRight> rights, Optional<Square> enPassantTarget) {
+        return new Position(new Board(pieces), new State(side, rights, enPassantTarget, 0, 1));
     }
 }

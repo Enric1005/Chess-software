@@ -62,4 +62,19 @@ class StateTest {
         assertThat(after.castlingRights()).isEqualTo(rights);
         assertThat(after.enPassantTarget()).isEmpty();
     }
+
+    @Test
+    void removesOnlyTheLostCastlingRights() {
+        State state = new State(Color.White, Set.of(CastlingRight.WHITE_KING_SIDE, CastlingRight.BLACK_KING_SIDE), Optional.empty(), 0, 1);
+
+        assertThat(state.withoutCastlingRights(Set.of(CastlingRight.WHITE_KING_SIDE)).castlingRights())
+                .containsExactly(CastlingRight.BLACK_KING_SIDE);
+    }
+
+    @Test
+    void replacesTheEnPassantTarget() {
+        State state = new State(Color.White, Set.of(), Optional.empty(), 0, 1);
+
+        assertThat(state.withEnPassantTarget(Optional.of(Square.of("e3"))).enPassantTarget()).contains(Square.of("e3"));
+    }
 }

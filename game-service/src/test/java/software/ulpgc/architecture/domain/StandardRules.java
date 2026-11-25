@@ -3,6 +3,8 @@ package software.ulpgc.architecture.domain;
 import software.ulpgc.chess.architecture.domain.AttackBasedCheckDetector;
 import software.ulpgc.chess.architecture.domain.CheckDetector;
 import software.ulpgc.chess.architecture.domain.MoveValidator;
+import software.ulpgc.chess.architecture.domain.movements.AnyOfMovement;
+import software.ulpgc.chess.architecture.domain.movements.CastlingMovement;
 import software.ulpgc.chess.architecture.domain.movements.KnightMovement;
 import software.ulpgc.chess.architecture.domain.movements.PawnMovement;
 import software.ulpgc.chess.architecture.domain.movements.PieceMovement;
@@ -25,11 +27,15 @@ public final class StandardRules {
     }
 
     public static Rule movementRule() {
-        return new PieceMovementRule(movements());
+        return new PieceMovementRule(movements(kingWithCastling()));
+    }
+
+    public static Rule attackRule() {
+        return new PieceMovementRule(movements(SlidingMovement.king()));
     }
 
     public static CheckDetector checkDetector() {
-        return new AttackBasedCheckDetector(movementRule());
+        return new AttackBasedCheckDetector(attackRule());
     }
 
     public static MoveValidator validator() {
@@ -41,14 +47,18 @@ public final class StandardRules {
                 new KingSafetyRule(checkDetector())));
     }
 
-    private static Map<Piece, PieceMovement> movements() {
+    private static PieceMovement kingWithCastling() {
+        return new AnyOfMovement(List.of(SlidingMovement.king(), new CastlingMovement(checkDetector())));
+    }
+
+    private static Map<Piece, PieceMovement> movements(PieceMovement king) {
         Map<Piece, PieceMovement> movements = new HashMap<>();
         register(movements, Piece.WhitePawn, Piece.BlackPawn, new PawnMovement());
         register(movements, Piece.WhiteKnight, Piece.BlackKnight, new KnightMovement());
         register(movements, Piece.WhiteBishop, Piece.BlackBishop, SlidingMovement.bishop());
         register(movements, Piece.WhiteRook, Piece.BlackRook, SlidingMovement.rook());
         register(movements, Piece.WhiteQueen, Piece.BlackQueen, SlidingMovement.queen());
-        register(movements, Piece.WhiteKing, Piece.BlackKing, SlidingMovement.king());
+        register(movements, Piece.WhiteKing, Piece.BlackKing, king);
         return movements;
     }
 

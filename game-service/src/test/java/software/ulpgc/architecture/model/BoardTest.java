@@ -50,4 +50,11 @@ class BoardTest {
         assertThat(board.isOccupied(Square.of("e4"))).isFalse();
         assertThat(board.pieceAt(Square.of("e1"))).isEqualTo(Piece.WhiteKing);
     }
+
+    @Test
+    void removesThePieceOnASquare() {
+        Board board = Board.initial().without(Square.of("e2"));
+
+        assertThat(board.pieces()).doesNotContainKey(Square.of("e2")).hasSize(31);
+    }
 }

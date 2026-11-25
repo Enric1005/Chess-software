@@ -1,5 +1,8 @@
 package software.ulpgc.architecture.domain;
 
+import java.util.Set;
+import java.util.Optional;
+import software.ulpgc.chess.architecture.model.CastlingRight;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.domain.MoveValidator;
 import software.ulpgc.chess.architecture.domain.rules.NotCapturingOwnPieceRule;
@@ -109,5 +112,28 @@ class MoveValidatorTest {
                 Square.of("e8"), Piece.BlackRook));
 
         assertThat(complete.firstViolation(pinned, move("e2", "d3"))).contains(new KingSafetyRule((position, color) -> true).reason());
+    }
+
+    @Test
+    void completeValidatorAcceptsCastlingAndEnPassant() {
+        MoveValidator complete = StandardRules.validator();
+        Position castling = Positions.with(Color.White,
+                Map.of(Square.of("e1"), Piece.WhiteKing, Square.of("h1"), Piece.WhiteRook, Square.of("e8"), Piece.BlackKing),
+                Set.of(CastlingRight.WHITE_KING_SIDE), Optional.empty());
+        Position enPassant = Positions.with(Color.White,
+                Map.of(Square.of("e1"), Piece.WhiteKing, Square.of("e5"), Piece.WhitePawn, Square.of("d5"), Piece.BlackPawn, Square.of("e8"), Piece.BlackKing),
+                Set.of(), Optional.of(Square.of("d6")));
+
+        assertThat(complete.isValid(castling, move("e1", "g1"))).isTrue();
+        assertThat(complete.isValid(enPassant, move("e5", "d6"))).isTrue();
+    }
+
+    @Test
+    void completeValidatorRejectsCastlingThroughCheck() {
+        Position position = Positions.with(Color.White,
+                Map.of(Square.of("e1"), Piece.WhiteKing, Square.of("h1"), Piece.WhiteRook, Square.of("f8"), Piece.BlackRook, Square.of("a8"), Piece.BlackKing),
+                Set.of(CastlingRight.WHITE_KING_SIDE), Optional.empty());
+
+        assertThat(StandardRules.validator().isValid(position, move("e1", "g1"))).isFalse();
     }
 }

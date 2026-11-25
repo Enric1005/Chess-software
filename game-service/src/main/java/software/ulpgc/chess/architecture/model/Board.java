@@ -33,6 +33,12 @@ public record Board(Map<Square, Piece> pieces) {
         return new Board(newPieces);
     }
 
+    public Board without(Square square) {
+        Map<Square, Piece> newPieces = new HashMap<>(this.pieces);
+        newPieces.remove(square);
+        return new Board(newPieces);
+    }
+
     private static Map<Square, Piece> initialPieces() {
         return Map.ofEntries(
                 entry(Square.of("a1"), Piece.WhiteRook),
