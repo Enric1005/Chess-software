@@ -20,4 +20,10 @@ class SquareTest {
         assertThat(square.rankIndex()).isEqualTo(7);
         assertThat(Square.of("a1").fileIndex()).isZero();
     }
+
+    @Test
+    void writesItsAlgebraicNotation() {
+        assertThat(Square.of(4, 3).notation()).isEqualTo("e4");
+        assertThat(Square.of("h8").notation()).isEqualTo("h8");
+    }
 }

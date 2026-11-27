@@ -153,4 +153,9 @@ class PositionTest {
         assertThat(after.board().pieces()).containsExactly(Map.entry(Square.of("a8"), Piece.WhiteKnight));
         assertThat(after.state().halfmoveClock()).isZero();
     }
+
+    @Test
+    void initialPositionCombinesTheInitialBoardAndState() {
+        assertThat(Position.initial()).isEqualTo(new Position(Board.initial(), State.initial()));
+    }
 }

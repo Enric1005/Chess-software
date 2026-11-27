@@ -1,5 +1,6 @@
 package software.ulpgc.architecture.model;
 
+import java.util.EnumSet;
 import software.ulpgc.chess.architecture.model.State;
 import software.ulpgc.chess.architecture.model.CastlingRight;
 import org.junit.jupiter.api.Test;
@@ -76,5 +77,10 @@ class StateTest {
         State state = new State(Color.White, Set.of(), Optional.empty(), 0, 1);
 
         assertThat(state.withEnPassantTarget(Optional.of(Square.of("e3"))).enPassantTarget()).contains(Square.of("e3"));
+    }
+
+    @Test
+    void initialStateHasWhiteToMoveWithAllCastlingRights() {
+        assertThat(State.initial()).isEqualTo(new State(Color.White, EnumSet.allOf(CastlingRight.class), Optional.empty(), 0, 1));
     }
 }
