@@ -1,31 +1,24 @@
 package software.ulpgc.chess.architecture.operations;
 
 import software.ulpgc.chess.architecture.ports.GameStore;
+import software.ulpgc.chess.architecture.ports.IdGenerator;
 import software.ulpgc.chess.architecture.ports.Operation;
 
-import java.util.UUID;
-
 public class CreateGameOperation implements Operation {
-    private final GameStore store;
+    private static final int created = 201;
 
-    public CreateGameOperation(GameStore store) {
+    private final GameStore store;
+    private final IdGenerator idGenerator;
+
+    public CreateGameOperation(GameStore store, IdGenerator idGenerator) {
         this.store = store;
+        this.idGenerator = idGenerator;
     }
 
     @Override
-    public software.ulpgc.chess.architecture.ports.Operation.Output execute(Input input) {
-        String id = UUID.randomUUID().toString();
+    public Output execute(Input input) {
+        String id = idGenerator.generate();
         store.save(id, "");
-        return new Output() {
-            @Override
-            public int status() {
-                return 200;
-            }
-
-            @Override
-            public byte[] result() {
-                return id.getBytes();
-            }
-        };
+        return new Output(created, id);
     }
 }

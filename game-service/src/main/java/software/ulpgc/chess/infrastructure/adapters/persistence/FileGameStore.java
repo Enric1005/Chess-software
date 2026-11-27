@@ -28,6 +28,7 @@ public class FileGameStore implements GameStore {
     @Override
     public void save(String id, String game) {
         try {
+            Files.createDirectories(toFile(id).getParentFile().toPath());
             Files.write(toFile(id).toPath(), game.getBytes());
         } catch (IOException e) {
             throw new RuntimeException(e);

@@ -1,16 +1,18 @@
 package software.ulpgc.chess.architecture.ports;
 
+import java.util.Optional;
+
 public interface Operation {
     Output execute(Input input);
 
     interface Input {
+        String body();
 
-        String get(String key);
+        String pathParam(String name);
+
+        Optional<String> header(String name);
     }
 
-    interface Output {
-        int status();
-        byte[] result();
-
+    record Output(int status, String body) {
     }
 }
