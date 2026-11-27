@@ -57,4 +57,12 @@ class BoardTest {
 
         assertThat(board.pieces()).doesNotContainKey(Square.of("e2")).hasSize(31);
     }
+
+    @Test
+    void placesAPieceReplacingWhateverWasThere() {
+        Board board = Board.initial().placing(Square.of("e2"), Piece.WhiteQueen);
+
+        assertThat(board.pieceAt(Square.of("e2"))).isEqualTo(Piece.WhiteQueen);
+        assertThat(board.pieces()).hasSize(32);
+    }
 }

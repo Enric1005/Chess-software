@@ -15,6 +15,7 @@ public record Position(Board board, State state) {
 
     private Board boardAfter(Move move) {
         Board moved = board.move(move.from(), move.to());
+        if (move.promotion().isPresent()) return moved.placing(move.to(), move.promotion().get());
         if (isEnPassantCapture(move)) return moved.without(enPassantVictim(move));
         Optional<CastlingRight> castling = castlingOf(move);
         if (castling.isEmpty()) return moved;

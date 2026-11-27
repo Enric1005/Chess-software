@@ -1,5 +1,6 @@
 package software.ulpgc.architecture.domain;
 
+import software.ulpgc.chess.architecture.domain.rules.PromotionRule;
 import java.util.Set;
 import java.util.Optional;
 import software.ulpgc.chess.architecture.model.CastlingRight;
@@ -135,5 +136,14 @@ class MoveValidatorTest {
                 Set.of(CastlingRight.WHITE_KING_SIDE), Optional.empty());
 
         assertThat(StandardRules.validator().isValid(position, move("e1", "g1"))).isFalse();
+    }
+
+    @Test
+    void completeValidatorRequiresAPromotionOnTheLastRank() {
+        Position position = Positions.with(Color.White, Map.of(
+                Square.of("a7"), Piece.WhitePawn, Square.of("h1"), Piece.WhiteKing, Square.of("h8"), Piece.BlackKing));
+
+        assertThat(StandardRules.validator().firstViolation(position, move("a7", "a8"))).contains(new PromotionRule().reason());
+        assertThat(StandardRules.validator().isValid(position, new Move(Square.of("a7"), Square.of("a8"), Optional.of(Piece.WhiteQueen)))).isTrue();
     }
 }

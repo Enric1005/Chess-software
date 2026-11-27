@@ -142,4 +142,15 @@ class PositionTest {
                 Square.of("e8"), Piece.BlackKing, Square.of("h8"), Piece.BlackRook, Square.of("a8"), Piece.BlackRook));
         return new Position(board, new State(side, EnumSet.allOf(CastlingRight.class), Optional.empty(), 0, 1));
     }
+
+    @Test
+    void promotionReplacesThePawnWithTheChosenPiece() {
+        Board board = new Board(Map.of(Square.of("b7"), Piece.WhitePawn, Square.of("a8"), Piece.BlackRook));
+        Position position = new Position(board, stateWith(Color.White, 5, 30));
+
+        Position after = position.after(new Move(Square.of("b7"), Square.of("a8"), Optional.of(Piece.WhiteKnight)));
+
+        assertThat(after.board().pieces()).containsExactly(Map.entry(Square.of("a8"), Piece.WhiteKnight));
+        assertThat(after.state().halfmoveClock()).isZero();
+    }
 }

@@ -33,6 +33,12 @@ public record Board(Map<Square, Piece> pieces) {
         return new Board(newPieces);
     }
 
+    public Board placing(Square square, Piece piece) {
+        Map<Square, Piece> newPieces = new HashMap<>(this.pieces);
+        newPieces.put(square, piece);
+        return new Board(newPieces);
+    }
+
     public Board without(Square square) {
         Map<Square, Piece> newPieces = new HashMap<>(this.pieces);
         newPieces.remove(square);

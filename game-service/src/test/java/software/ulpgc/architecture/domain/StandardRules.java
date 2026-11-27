@@ -13,6 +13,7 @@ import software.ulpgc.chess.architecture.domain.rules.KingSafetyRule;
 import software.ulpgc.chess.architecture.domain.rules.NotCapturingOwnPieceRule;
 import software.ulpgc.chess.architecture.domain.rules.OriginOccupiedRule;
 import software.ulpgc.chess.architecture.domain.rules.PieceMovementRule;
+import software.ulpgc.chess.architecture.domain.rules.PromotionRule;
 import software.ulpgc.chess.architecture.domain.rules.Rule;
 import software.ulpgc.chess.architecture.domain.rules.TurnRule;
 import software.ulpgc.chess.architecture.model.board.Piece;
@@ -44,6 +45,7 @@ public final class StandardRules {
                 new TurnRule(),
                 new NotCapturingOwnPieceRule(),
                 movementRule(),
+                new PromotionRule(),
                 new KingSafetyRule(checkDetector())));
     }
 
