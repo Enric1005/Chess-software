@@ -9,6 +9,10 @@ import java.util.Set;
 
 public record Position(Board board, State state) {
 
+    public static Position initial() {
+        return new Position(Board.initial(), State.initial());
+    }
+
     public Position after(Move move) {
         return new Position(boardAfter(move), stateAfter(move));
     }

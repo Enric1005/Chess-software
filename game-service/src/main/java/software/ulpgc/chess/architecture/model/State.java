@@ -3,6 +3,7 @@ package software.ulpgc.chess.architecture.model;
 import software.ulpgc.chess.architecture.model.board.Color;
 import software.ulpgc.chess.architecture.model.board.Square;
 
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -12,6 +13,10 @@ public record State(Color side, Set<CastlingRight> castlingRights, Optional<Squa
 
     public State {
         castlingRights = Set.copyOf(castlingRights);
+    }
+
+    public static State initial() {
+        return new State(Color.White, EnumSet.allOf(CastlingRight.class), Optional.empty(), 0, 1);
     }
 
     public State afterMove(boolean resetsHalfmoveClock) {

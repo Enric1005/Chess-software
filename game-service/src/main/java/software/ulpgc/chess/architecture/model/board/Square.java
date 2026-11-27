@@ -12,6 +12,10 @@ public record Square(File file, Rank rank) {
         return new Square(File.values()[i], Rank.values()[j]);
     }
 
+    public String notation() {
+        return "" + file.symbol() + rank.symbol();
+    }
+
     public int fileIndex() {
         return file.ordinal();
     }

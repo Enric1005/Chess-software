@@ -1,0 +1,47 @@
+package software.ulpgc.chess.infrastructure.adapters;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import software.ulpgc.chess.architecture.model.Game;
+import software.ulpgc.chess.architecture.model.Move;
+import software.ulpgc.chess.architecture.ports.GameSerializer;
+import software.ulpgc.chess.architecture.ports.PositionSerializer;
+
+import java.util.List;
+
+public class JsonGameSerializer implements GameSerializer {
+    private final PositionSerializer positionSerializer;
+
+    public JsonGameSerializer(PositionSerializer positionSerializer) {
+        this.positionSerializer = positionSerializer;
+    }
+
+    @Override
+    public String serialize(Game game) {
+        JsonObject json = new JsonObject();
+        json.addProperty("id", game.id());
+        json.addProperty("whitePlayerId", game.whitePlayerId());
+        json.addProperty("blackPlayerId", game.blackPlayerId().orElse(null));
+        json.addProperty("status", game.status().name());
+        json.addProperty("fen", positionSerializer.serialize(game.position()));
+        json.add("moves", movesOf(game.moves()));
+        json.addProperty("version", game.version());
+        return json.toString();
+    }
+
+    private JsonArray movesOf(List<Move> moves) {
+        JsonArray array = new JsonArray();
+        for (Move move : moves) {
+            array.add(moveOf(move));
+        }
+        return array;
+    }
+
+    private JsonObject moveOf(Move move) {
+        JsonObject json = new JsonObject();
+        json.addProperty("from", move.from().notation());
+        json.addProperty("to", move.to().notation());
+        if (move.promotion().isPresent()) json.addProperty("promotion", String.valueOf(move.promotion().get().symbol()));
+        return json;
+    }
+}

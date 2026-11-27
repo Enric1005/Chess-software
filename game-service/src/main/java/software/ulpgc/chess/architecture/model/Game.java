@@ -1,12 +1,16 @@
 package software.ulpgc.chess.architecture.model;
-import java.util.Iterator;
+
 import java.util.List;
+import java.util.Optional;
 
-public class Game implements Iterable<Position> {
-    private List<Move> move;
+public record Game(String id, String whitePlayerId, Optional<String> blackPlayerId, GameStatus status,
+                   Position position, List<Move> moves, int version) {
 
-    @Override
-    public Iterator<Position> iterator() {
-        return null;
+    public Game {
+        moves = List.copyOf(moves);
+    }
+
+    public static Game waiting(String id, String whitePlayerId) {
+        return new Game(id, whitePlayerId, Optional.empty(), GameStatus.WAITING, Position.initial(), List.of(), 0);
     }
 }
