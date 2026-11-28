@@ -22,7 +22,8 @@ class JavalinContextInputTest {
     void startServer() {
         server = Javalin.create(config -> config.routes.put("/games/{id}", context -> {
             Operation.Input input = new JavalinContextInput(context);
-            context.result(input.pathParam("id") + "|" + input.body() + "|" + input.header("X-Player-Id").orElse("none"));
+            context.result(input.pathParam("id") + "|" + input.body() + "|" + input.header("X-Player-Id").orElse("none")
+                    + "|" + input.queryParam("status").orElse("none"));
         })).start(0);
     }
 
@@ -33,16 +34,16 @@ class JavalinContextInputTest {
 
     @Test
     void readsPathParameterBodyAndHeader() throws Exception {
-        HttpResponse<String> response = put("/games/abc", "{\"from\":\"e2\"}", "player-1");
+        HttpResponse<String> response = put("/games/abc?status=WAITING", "{\"from\":\"e2\"}", "player-1");
 
-        assertThat(response.body()).isEqualTo("abc|{\"from\":\"e2\"}|player-1");
+        assertThat(response.body()).isEqualTo("abc|{\"from\":\"e2\"}|player-1|WAITING");
     }
 
     @Test
     void missingHeaderIsEmpty() throws Exception {
         HttpResponse<String> response = put("/games/abc", "", null);
 
-        assertThat(response.body()).isEqualTo("abc||none");
+        assertThat(response.body()).isEqualTo("abc||none|none");
     }
 
     private HttpResponse<String> put(String path, String body, String playerId) throws IOException, InterruptedException {

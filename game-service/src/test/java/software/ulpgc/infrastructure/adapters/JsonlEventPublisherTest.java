@@ -5,7 +5,7 @@ import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.architecture.operations.RecordingEventPublisher;
-import software.ulpgc.chess.architecture.model.events.DomainEvent;
+import software.ulpgc.chess.architecture.model.events.GameCreated;
 import software.ulpgc.chess.architecture.ports.EventPublisher;
 import software.ulpgc.chess.infrastructure.adapters.JsonlEventPublisher;
 
@@ -31,13 +31,13 @@ class JsonlEventPublisherTest {
 
     @Test
     void createsTheFileOfTheDayWithOneJsonLinePerEvent() throws IOException {
-        publisher().publish(new SampleEvent("game-1", firstDay));
+        publisher().publish(new GameCreated("game-1", "player-1", firstDay));
 
         List<String> lines = Files.readAllLines(fileOf("2026-11-24"));
 
         assertThat(lines).hasSize(1);
         JsonObject line = JsonParser.parseString(lines.get(0)).getAsJsonObject();
-        assertThat(line.get("type").getAsString()).isEqualTo("SampleEvent");
+        assertThat(line.get("type").getAsString()).isEqualTo("GameCreated");
         assertThat(line.get("occurredAt").getAsString()).isEqualTo("2026-11-24T10:15:30Z");
         assertThat(line.get("service").getAsString()).isEqualTo("game");
         assertThat(line.getAsJsonObject("data").get("gameId").getAsString()).isEqualTo("game-1");
@@ -48,9 +48,9 @@ class JsonlEventPublisherTest {
     void appendsWithoutOverwritingPreviousEvents() throws IOException {
         EventPublisher publisher = publisher();
 
-        publisher.publish(new SampleEvent("game-1", firstDay));
-        publisher.publish(new SampleEvent("game-2", firstDay));
-        publisher().publish(new SampleEvent("game-3", firstDay));
+        publisher.publish(new GameCreated("game-1", "player-1", firstDay));
+        publisher.publish(new GameCreated("game-2", "player-1", firstDay));
+        publisher().publish(new GameCreated("game-3", "player-1", firstDay));
 
         assertThat(Files.readAllLines(fileOf("2026-11-24"))).hasSize(3);
     }
@@ -59,9 +59,9 @@ class JsonlEventPublisherTest {
     void switchesFileWhenTheDayOfTheClockChanges() throws IOException {
         EventPublisher publisher = publisher();
 
-        publisher.publish(new SampleEvent("game-1", firstDay));
+        publisher.publish(new GameCreated("game-1", "player-1", firstDay));
         now.set(secondDay);
-        publisher.publish(new SampleEvent("game-2", secondDay));
+        publisher.publish(new GameCreated("game-2", "player-1", secondDay));
 
         assertThat(Files.readAllLines(fileOf("2026-11-24"))).hasSize(1);
         assertThat(Files.readAllLines(fileOf("2026-11-25"))).hasSize(1);
@@ -88,7 +88,7 @@ class JsonlEventPublisherTest {
         Path blockingFile = root.resolve("blocked");
         Files.writeString(blockingFile, "not a folder");
 
-        new JsonlEventPublisher(blockingFile, "game", now::get).publish(new SampleEvent("game-1", firstDay));
+        new JsonlEventPublisher(blockingFile, "game", now::get).publish(new GameCreated("game-1", "player-1", firstDay));
 
         assertThat(Files.readString(blockingFile)).isEqualTo("not a folder");
     }
@@ -97,10 +97,10 @@ class JsonlEventPublisherTest {
     void recordingDoubleKeepsThePublishedEventsInOrder() {
         RecordingEventPublisher recording = new RecordingEventPublisher();
 
-        recording.publish(new SampleEvent("game-1", firstDay));
-        recording.publish(new SampleEvent("game-2", firstDay));
+        recording.publish(new GameCreated("game-1", "player-1", firstDay));
+        recording.publish(new GameCreated("game-2", "player-1", firstDay));
 
-        assertThat(recording.published()).containsExactly(new SampleEvent("game-1", firstDay), new SampleEvent("game-2", firstDay));
+        assertThat(recording.published()).containsExactly(new GameCreated("game-1", "player-1", firstDay), new GameCreated("game-2", "player-1", firstDay));
     }
 
     private EventPublisher publisher() {
@@ -113,7 +113,7 @@ class JsonlEventPublisherTest {
 
     private static void publishMany(EventPublisher publisher, String prefix) {
         for (int index = 0; index < eventsPerThread; index++) {
-            publisher.publish(new SampleEvent(prefix + "-" + index, firstDay));
+            publisher.publish(new GameCreated(prefix + "-" + index, "player-1", firstDay));
         }
     }
 
@@ -131,8 +131,5 @@ class JsonlEventPublisherTest {
         } catch (RuntimeException exception) {
             return false;
         }
-    }
-
-    private record SampleEvent(String gameId, Instant occurredAt) implements DomainEvent {
     }
 }

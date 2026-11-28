@@ -10,9 +10,35 @@ public interface Operation {
 
         String pathParam(String name);
 
+        Optional<String> queryParam(String name);
+
         Optional<String> header(String name);
     }
 
     record Output(int status, String body) {
+        private static final int ok = 200;
+        private static final int created = 201;
+        private static final int badRequest = 400;
+        private static final int notFound = 404;
+
+        public static Output ok(String body) {
+            return new Output(ok, body);
+        }
+
+        public static Output created(String body) {
+            return new Output(created, body);
+        }
+
+        public static Output badRequest(String reason) {
+            return new Output(badRequest, reason);
+        }
+
+        public static Output notFound(String reason) {
+            return new Output(notFound, reason);
+        }
+
+        public boolean isSuccessful() {
+            return status < badRequest;
+        }
     }
 }

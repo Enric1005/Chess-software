@@ -2,10 +2,18 @@ package software.ulpgc.chess.infrastructure.adapters.persistence;
 
 import software.ulpgc.chess.architecture.ports.GameStore;
 
+import java.util.List;
+import java.util.Optional;
+
 public class MySqlGameStore implements GameStore {
     @Override
-    public String load(String id) {
-        return null;
+    public Optional<String> load(String id) {
+        return Optional.empty();
+    }
+
+    @Override
+    public List<String> loadAll() {
+        return List.of();
     }
 
     @Override

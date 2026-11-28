@@ -3,8 +3,10 @@ package software.ulpgc.chess.architecture.operations;
 import software.ulpgc.chess.architecture.ports.GameStore;
 import software.ulpgc.chess.architecture.ports.Operation;
 
+import java.util.Optional;
+
 public class RetrieveGameOperation implements Operation {
-    private static final int ok = 200;
+    public static final String notFoundReason = "La partida no existe";
 
     private final GameStore store;
 
@@ -14,6 +16,8 @@ public class RetrieveGameOperation implements Operation {
 
     @Override
     public Output execute(Input input) {
-        return new Output(ok, store.load(input.pathParam("id")));
+        Optional<String> game = store.load(input.pathParam("id"));
+        if (game.isEmpty()) return Output.notFound(notFoundReason);
+        return Output.ok(game.get());
     }
 }

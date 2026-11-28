@@ -18,6 +18,19 @@ public class JsonGameSerializer implements GameSerializer {
 
     @Override
     public String serialize(Game game) {
+        return jsonOf(game).toString();
+    }
+
+    @Override
+    public String serializeAll(List<Game> games) {
+        JsonArray array = new JsonArray();
+        for (Game game : games) {
+            array.add(jsonOf(game));
+        }
+        return array.toString();
+    }
+
+    private JsonObject jsonOf(Game game) {
         JsonObject json = new JsonObject();
         json.addProperty("id", game.id());
         json.addProperty("whitePlayerId", game.whitePlayerId());
@@ -26,7 +39,7 @@ public class JsonGameSerializer implements GameSerializer {
         json.addProperty("fen", positionSerializer.serialize(game.position()));
         json.add("moves", movesOf(game.moves()));
         json.addProperty("version", game.version());
-        return json.toString();
+        return json;
     }
 
     private JsonArray movesOf(List<Move> moves) {

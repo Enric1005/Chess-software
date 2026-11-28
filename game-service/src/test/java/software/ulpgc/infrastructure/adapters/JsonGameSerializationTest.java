@@ -57,4 +57,12 @@ class JsonGameSerializationTest {
 
         assertThat(deserializer.deserialize(serializer.serialize(game))).isEqualTo(game);
     }
+
+    @Test
+    void writesAListOfGamesAsAJsonArray() {
+        String json = serializer.serializeAll(List.of(Game.waiting("game-1", "white-1"), Game.waiting("game-2", "white-2")));
+
+        assertThat(JsonParser.parseString(json).getAsJsonArray()).hasSize(2);
+        assertThat(serializer.serializeAll(List.of())).isEqualTo("[]");
+    }
 }

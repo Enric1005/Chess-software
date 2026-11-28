@@ -4,41 +4,81 @@ import software.ulpgc.chess.architecture.ports.GameStore;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
-
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 public class FileGameStore implements GameStore {
+    private static final String extension = ".json";
+    private static final String validId = "[A-Za-z0-9-]{9,}";
+
     private final File root;
 
     public FileGameStore(File root) {
         this.root = root;
     }
 
+    @Override
+    public Optional<String> load(String id) {
+        if (!id.matches(validId)) return Optional.empty();
+        return unchecked(() -> loadFile(toFile(id).toPath()));
+    }
 
     @Override
-    public String load(String id) {
-        try {
-            byte[] data = Files.readAllBytes(toFile(id).toPath());
-            return new String(data);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+    public List<String> loadAll() {
+        return unchecked(() -> readAll(gameFiles()));
     }
 
     @Override
     public void save(String id, String game) {
-        try {
-            Files.createDirectories(toFile(id).getParentFile().toPath());
-            Files.write(toFile(id).toPath(), game.getBytes());
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+        unchecked(() -> write(toFile(id).toPath(), game));
+    }
+
+    private Optional<String> loadFile(Path file) throws IOException {
+        if (!Files.exists(file)) return Optional.empty();
+        return Optional.of(Files.readString(file));
+    }
+
+    private List<String> readAll(List<Path> files) throws IOException {
+        List<String> games = new ArrayList<>();
+        for (Path file : files) {
+            games.add(Files.readString(file));
         }
+        return games;
+    }
+
+    private List<Path> gameFiles() throws IOException {
+        if (!root.exists()) return List.of();
+        try (Stream<Path> paths = Files.walk(root.toPath())) {
+            return paths.filter(path -> path.toString().endsWith(extension)).toList();
+        }
+    }
+
+    private Path write(Path file, String game) throws IOException {
+        Files.createDirectories(file.getParent());
+        return Files.writeString(file, game);
     }
 
     private File toFile(String id) {
         File current = this.root;
         for (int i = 0; i < 9; i += 3)
             current = new File(current, id.substring(0, i + 3));
-        return new File(current, id + ".json");
+        return new File(current, id + extension);
+    }
+
+    private static <T> T unchecked(FileAction<T> action) {
+        try {
+            return action.run();
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
+    private interface FileAction<T> {
+        T run() throws IOException;
     }
 }
