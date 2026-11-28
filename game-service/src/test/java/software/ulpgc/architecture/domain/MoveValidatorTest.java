@@ -1,5 +1,6 @@
 package software.ulpgc.architecture.domain;
 
+import software.ulpgc.chess.architecture.domain.ChessRules;
 import software.ulpgc.chess.architecture.domain.rules.PromotionRule;
 import java.util.Set;
 import java.util.Optional;
@@ -88,7 +89,7 @@ class MoveValidatorTest {
 
     @Test
     void completeValidatorAcceptsLegalOpeningMoves() {
-        MoveValidator complete = StandardRules.validator();
+        MoveValidator complete = ChessRules.validator();
 
         assertThat(complete.isValid(initial(), move("e2", "e4"))).isTrue();
         assertThat(complete.isValid(initial(), move("g1", "f3"))).isTrue();
@@ -96,17 +97,17 @@ class MoveValidatorTest {
 
     @Test
     void completeValidatorReportsEachKindOfViolation() {
-        MoveValidator complete = StandardRules.validator();
+        MoveValidator complete = ChessRules.validator();
 
         assertThat(complete.firstViolation(initial(), move("e4", "e5"))).contains(new OriginOccupiedRule().reason());
         assertThat(complete.firstViolation(initial(), move("e7", "e5"))).contains(new TurnRule().reason());
         assertThat(complete.firstViolation(initial(), move("a1", "a2"))).contains(new NotCapturingOwnPieceRule().reason());
-        assertThat(complete.firstViolation(initial(), move("a1", "a3"))).contains(StandardRules.movementRule().reason());
+        assertThat(complete.firstViolation(initial(), move("a1", "a3"))).contains(ChessRules.movementRule().reason());
     }
 
     @Test
     void completeValidatorRejectsMovingAPinnedPiece() {
-        MoveValidator complete = StandardRules.validator();
+        MoveValidator complete = ChessRules.validator();
         Position pinned = Positions.with(Color.White, Map.of(
                 Square.of("e1"), Piece.WhiteKing,
                 Square.of("e2"), Piece.WhiteBishop,
@@ -117,7 +118,7 @@ class MoveValidatorTest {
 
     @Test
     void completeValidatorAcceptsCastlingAndEnPassant() {
-        MoveValidator complete = StandardRules.validator();
+        MoveValidator complete = ChessRules.validator();
         Position castling = Positions.with(Color.White,
                 Map.of(Square.of("e1"), Piece.WhiteKing, Square.of("h1"), Piece.WhiteRook, Square.of("e8"), Piece.BlackKing),
                 Set.of(CastlingRight.WHITE_KING_SIDE), Optional.empty());
@@ -135,7 +136,7 @@ class MoveValidatorTest {
                 Map.of(Square.of("e1"), Piece.WhiteKing, Square.of("h1"), Piece.WhiteRook, Square.of("f8"), Piece.BlackRook, Square.of("a8"), Piece.BlackKing),
                 Set.of(CastlingRight.WHITE_KING_SIDE), Optional.empty());
 
-        assertThat(StandardRules.validator().isValid(position, move("e1", "g1"))).isFalse();
+        assertThat(ChessRules.validator().isValid(position, move("e1", "g1"))).isFalse();
     }
 
     @Test
@@ -143,7 +144,7 @@ class MoveValidatorTest {
         Position position = Positions.with(Color.White, Map.of(
                 Square.of("a7"), Piece.WhitePawn, Square.of("h1"), Piece.WhiteKing, Square.of("h8"), Piece.BlackKing));
 
-        assertThat(StandardRules.validator().firstViolation(position, move("a7", "a8"))).contains(new PromotionRule().reason());
-        assertThat(StandardRules.validator().isValid(position, new Move(Square.of("a7"), Square.of("a8"), Optional.of(Piece.WhiteQueen)))).isTrue();
+        assertThat(ChessRules.validator().firstViolation(position, move("a7", "a8"))).contains(new PromotionRule().reason());
+        assertThat(ChessRules.validator().isValid(position, new Move(Square.of("a7"), Square.of("a8"), Optional.of(Piece.WhiteQueen)))).isTrue();
     }
 }

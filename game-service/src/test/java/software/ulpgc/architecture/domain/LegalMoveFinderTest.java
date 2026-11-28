@@ -1,5 +1,6 @@
 package software.ulpgc.architecture.domain;
 
+import software.ulpgc.chess.architecture.domain.ChessRules;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.domain.LegalMoveFinder;
 import software.ulpgc.chess.architecture.model.Move;
@@ -19,7 +20,7 @@ import static software.ulpgc.architecture.domain.Positions.move;
 import static software.ulpgc.architecture.domain.Positions.with;
 
 class LegalMoveFinderTest {
-    private final LegalMoveFinder finder = new LegalMoveFinder(StandardRules.validator());
+    private final LegalMoveFinder finder = new LegalMoveFinder(ChessRules.validator());
 
     @Test
     void findsTheTwentyOpeningMoves() {

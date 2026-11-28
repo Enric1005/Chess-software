@@ -1,5 +1,6 @@
 package software.ulpgc.architecture.model;
 
+import software.ulpgc.chess.architecture.model.board.Color;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.GameStatus;
@@ -34,5 +35,38 @@ class GameTest {
         moves.clear();
 
         assertThat(game.moves()).hasSize(1);
+    }
+
+    @Test
+    void joiningAddsBlackStartsTheGameAndBumpsTheVersion() {
+        Game joined = Game.waiting("game-1", "white-1").joinedBy("black-1");
+
+        assertThat(joined.blackPlayerId()).contains("black-1");
+        assertThat(joined.status()).isEqualTo(GameStatus.IN_PROGRESS);
+        assertThat(joined.version()).isEqualTo(1);
+    }
+
+    @Test
+    void playingAMoveUpdatesPositionMovesStatusAndVersion() {
+        Move kingPawn = new Move(Square.of("e2"), Square.of("e4"));
+        Game started = Game.waiting("game-1", "white-1").joinedBy("black-1");
+
+        Game played = started.after(kingPawn, GameStatus.IN_PROGRESS);
+
+        assertThat(played.position()).isEqualTo(Position.initial().after(kingPawn));
+        assertThat(played.moves()).containsExactly(kingPawn);
+        assertThat(played.version()).isEqualTo(2);
+        assertThat(started.moves()).isEmpty();
+    }
+
+    @Test
+    void knowsTheColorOfEachPlayer() {
+        Game game = Game.waiting("game-1", "white-1").joinedBy("black-1");
+
+        assertThat(game.colorOf("white-1")).contains(Color.White);
+        assertThat(game.colorOf("black-1")).contains(Color.Black);
+        assertThat(game.colorOf("stranger")).isEmpty();
+        assertThat(game.playerOf(Color.Black)).contains("black-1");
+        assertThat(Game.waiting("game-2", "white-1").playerOf(Color.Black)).isEmpty();
     }
 }

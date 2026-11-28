@@ -1,7 +1,7 @@
 package software.ulpgc.architecture.domain.rules;
 
 import org.junit.jupiter.api.Test;
-import software.ulpgc.architecture.domain.StandardRules;
+import software.ulpgc.chess.architecture.domain.ChessRules;
 import software.ulpgc.chess.architecture.domain.rules.KingSafetyRule;
 import software.ulpgc.chess.architecture.domain.rules.Rule;
 import software.ulpgc.chess.architecture.model.Position;
@@ -17,7 +17,7 @@ import static software.ulpgc.architecture.domain.Positions.move;
 import static software.ulpgc.architecture.domain.Positions.with;
 
 class KingSafetyRuleTest {
-    private final Rule rule = new KingSafetyRule(StandardRules.checkDetector());
+    private final Rule rule = new KingSafetyRule(ChessRules.checkDetector());
 
     @Test
     void asksTheDetectorAboutThePositionAfterTheMove() {

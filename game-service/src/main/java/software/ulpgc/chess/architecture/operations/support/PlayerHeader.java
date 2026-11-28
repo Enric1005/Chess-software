@@ -1,4 +1,4 @@
-package software.ulpgc.chess.architecture.operations;
+package software.ulpgc.chess.architecture.operations.support;
 
 import software.ulpgc.chess.architecture.ports.Operation;
 
@@ -6,7 +6,7 @@ import java.util.Optional;
 
 public final class PlayerHeader {
     public static final String name = "X-Player-Id";
-    public static final String missingReason = "Falta la cabecera X-Player-Id con el identificador del jugador";
+    public static final String missingReason = "Tienes que identificarte como jugador para hacer esto";
 
     private PlayerHeader() {
     }

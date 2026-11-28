@@ -1,5 +1,6 @@
 package software.ulpgc.architecture.domain;
 
+import software.ulpgc.chess.architecture.domain.ChessRules;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.domain.LegalMoveFinder;
 import software.ulpgc.chess.architecture.domain.StatusEvaluator;
@@ -23,7 +24,7 @@ import static software.ulpgc.architecture.domain.Positions.with;
 
 class StatusEvaluatorTest {
     private final StatusEvaluator evaluator = new StatusEvaluator(
-            new LegalMoveFinder(StandardRules.validator()), StandardRules.checkDetector());
+            new LegalMoveFinder(ChessRules.validator()), ChessRules.checkDetector());
 
     @Test
     void initialPositionIsInProgress() {
@@ -79,5 +80,16 @@ class StatusEvaluatorTest {
         pieces.put(Square.of("e1"), Piece.WhiteKing);
         pieces.put(Square.of("e8"), Piece.BlackKing);
         return with(Color.White, pieces);
+    }
+
+    @Test
+    void productionRulesBuildAnEvaluatorThatSpotsCheckmate() {
+        Position position = initial()
+                .after(move("f2", "f3"))
+                .after(move("e7", "e5"))
+                .after(move("g2", "g4"))
+                .after(move("d8", "h4"));
+
+        assertThat(ChessRules.statusEvaluator().evaluate(position)).isEqualTo(GameStatus.CHECKMATE);
     }
 }

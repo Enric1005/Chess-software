@@ -1,5 +1,6 @@
 package software.ulpgc.architecture.domain;
 
+import software.ulpgc.chess.architecture.domain.ChessRules;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.domain.CheckDetector;
 import software.ulpgc.chess.architecture.model.Position;
@@ -14,7 +15,7 @@ import static software.ulpgc.architecture.domain.Positions.initial;
 import static software.ulpgc.architecture.domain.Positions.with;
 
 class AttackBasedCheckDetectorTest {
-    private final CheckDetector detector = StandardRules.checkDetector();
+    private final CheckDetector detector = ChessRules.checkDetector();
 
     @Test
     void nobodyIsInCheckAtTheStart() {

@@ -1,7 +1,7 @@
 package software.ulpgc.architecture.domain.movements;
 
 import org.junit.jupiter.api.Test;
-import software.ulpgc.architecture.domain.StandardRules;
+import software.ulpgc.chess.architecture.domain.ChessRules;
 import software.ulpgc.chess.architecture.domain.movements.CastlingMovement;
 import software.ulpgc.chess.architecture.domain.movements.PieceMovement;
 import software.ulpgc.chess.architecture.model.CastlingRight;
@@ -21,7 +21,7 @@ import static software.ulpgc.architecture.domain.Positions.move;
 import static software.ulpgc.architecture.domain.Positions.with;
 
 class CastlingMovementTest {
-    private final PieceMovement movement = new CastlingMovement(StandardRules.checkDetector());
+    private final PieceMovement movement = new CastlingMovement(ChessRules.checkDetector());
 
     @Test
     void whiteCastlesOnBothSidesWhenEverythingIsClear() {

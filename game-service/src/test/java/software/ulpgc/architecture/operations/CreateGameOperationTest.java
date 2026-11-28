@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.events.GameCreated;
 import software.ulpgc.chess.architecture.operations.CreateGameOperation;
-import software.ulpgc.chess.architecture.operations.PlayerHeader;
+import software.ulpgc.chess.architecture.operations.support.PlayerHeader;
 import software.ulpgc.chess.architecture.ports.GameStore;
 import software.ulpgc.chess.architecture.ports.Operation;
 
@@ -17,7 +17,7 @@ class CreateGameOperationTest {
 
     private final GameStore store = new InMemoryGameStore();
     private final RecordingEventPublisher events = new RecordingEventPublisher();
-    private final Operation create = new CreateGameOperation(store, GameJson.serializer(), () -> "game-1", () -> now, events);
+    private final Operation create = new CreateGameOperation(GameJson.repository(store), () -> "game-1", () -> now, events);
 
     @Test
     void createsAWaitingGameWithTheCallerAsWhite() {

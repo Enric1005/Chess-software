@@ -24,6 +24,10 @@ public record FakeInput(String body, Map<String, String> pathParams, Map<String,
         return new FakeInput("", Map.of(), Map.of(), Map.of(name, value));
     }
 
+    public static FakeInput forGame(String gameId, String playerId, String body) {
+        return new FakeInput(body, Map.of("id", gameId), Map.of(), Map.of("X-Player-Id", playerId));
+    }
+
     @Override
     public String pathParam(String name) {
         return pathParams.get(name);

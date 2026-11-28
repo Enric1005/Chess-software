@@ -12,6 +12,6 @@ public class TurnRule implements Rule {
 
     @Override
     public String reason() {
-        return "Esa pieza no se puede mover";
+        return "Esa pieza es de tu rival";
     }
 }

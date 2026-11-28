@@ -1,8 +1,5 @@
-package software.ulpgc.architecture.domain;
+package software.ulpgc.chess.architecture.domain;
 
-import software.ulpgc.chess.architecture.domain.AttackBasedCheckDetector;
-import software.ulpgc.chess.architecture.domain.CheckDetector;
-import software.ulpgc.chess.architecture.domain.MoveValidator;
 import software.ulpgc.chess.architecture.domain.movements.AnyOfMovement;
 import software.ulpgc.chess.architecture.domain.movements.CastlingMovement;
 import software.ulpgc.chess.architecture.domain.movements.KnightMovement;
@@ -22,21 +19,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public final class StandardRules {
+public final class ChessRules {
 
-    private StandardRules() {
-    }
-
-    public static Rule movementRule() {
-        return new PieceMovementRule(movements(kingWithCastling()));
-    }
-
-    public static Rule attackRule() {
-        return new PieceMovementRule(movements(SlidingMovement.king()));
-    }
-
-    public static CheckDetector checkDetector() {
-        return new AttackBasedCheckDetector(attackRule());
+    private ChessRules() {
     }
 
     public static MoveValidator validator() {
@@ -47,6 +32,22 @@ public final class StandardRules {
                 movementRule(),
                 new PromotionRule(),
                 new KingSafetyRule(checkDetector())));
+    }
+
+    public static StatusEvaluator statusEvaluator() {
+        return new StatusEvaluator(new LegalMoveFinder(validator()), checkDetector());
+    }
+
+    public static CheckDetector checkDetector() {
+        return new AttackBasedCheckDetector(attackRule());
+    }
+
+    public static Rule movementRule() {
+        return new PieceMovementRule(movements(kingWithCastling()));
+    }
+
+    public static Rule attackRule() {
+        return new PieceMovementRule(movements(SlidingMovement.king()));
     }
 
     private static PieceMovement kingWithCastling() {
