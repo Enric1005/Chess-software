@@ -31,8 +31,9 @@ class MoveOperationTest {
 
     private final GameRepository games = GameJson.repository(new InMemoryGameStore());
     private final RecordingEventPublisher events = new RecordingEventPublisher();
+    private final RecordingMatchArchive archive = new RecordingMatchArchive();
     private final Operation move = new MoveOperation(games, new JsonMoveDeserializer(), ChessRules.validator(),
-            ChessRules.statusEvaluator(), new GameEvents(events, () -> now, new FenPositionSerializer()));
+            ChessRules.statusEvaluator(), new GameEvents(events, archive, () -> now, new FenPositionSerializer()));
 
     @BeforeEach
     void startGame() {
@@ -122,5 +123,20 @@ class MoveOperationTest {
 
     private Operation.Output play(String player, String from, String to) {
         return move.execute(FakeInput.forGame("game-1", player, "{\"from\":\"" + from + "\",\"to\":\"" + to + "\"}"));
+    }
+
+    @Test
+    void archivesTheGameExactlyOnceWhenCheckmateEndsIt() {
+        play("white-1", "f2", "f3");
+        play("black-1", "e7", "e5");
+        play("white-1", "g2", "g4");
+
+        assertThat(archive.archived()).isEmpty();
+        play("black-1", "d8", "h4");
+        play("white-1", "a2", "a3");
+
+        assertThat(archive.archived()).hasSize(1);
+        assertThat(archive.archived().getFirst().status()).isEqualTo(GameStatus.CHECKMATE);
+        assertThat(archive.archived().getFirst().moves()).hasSize(4);
     }
 }

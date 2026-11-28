@@ -7,15 +7,18 @@ import software.ulpgc.chess.architecture.model.events.GameEnded;
 import software.ulpgc.chess.architecture.model.events.MoveMade;
 import software.ulpgc.chess.architecture.ports.Clock;
 import software.ulpgc.chess.architecture.ports.EventPublisher;
+import software.ulpgc.chess.architecture.ports.MatchArchive;
 import software.ulpgc.chess.architecture.ports.PositionSerializer;
 
 public class GameEvents {
     private final EventPublisher events;
+    private final MatchArchive archive;
     private final Clock clock;
     private final PositionSerializer positionSerializer;
 
-    public GameEvents(EventPublisher events, Clock clock, PositionSerializer positionSerializer) {
+    public GameEvents(EventPublisher events, MatchArchive archive, Clock clock, PositionSerializer positionSerializer) {
         this.events = events;
+        this.archive = archive;
         this.clock = clock;
         this.positionSerializer = positionSerializer;
     }
@@ -27,6 +30,7 @@ public class GameEvents {
     }
 
     public void gameEnded(Game game, String winnerPlayerId) {
+        archive.archive(game);
         events.publish(new GameEnded(game.id(), game.status().name(), winnerPlayerId, clock.now()));
     }
 

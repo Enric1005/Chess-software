@@ -69,4 +69,16 @@ class GameTest {
         assertThat(game.playerOf(Color.Black)).contains("black-1");
         assertThat(Game.waiting("game-2", "white-1").playerOf(Color.Black)).isEmpty();
     }
+
+    @Test
+    void endingKeepsPlayersAndPositionAndBumpsTheVersion() {
+        Game started = Game.waiting("game-1", "white-1").joinedBy("black-1");
+
+        Game ended = started.endedAs(GameStatus.RESIGNED);
+
+        assertThat(ended.status()).isEqualTo(GameStatus.RESIGNED);
+        assertThat(ended.position()).isEqualTo(started.position());
+        assertThat(ended.blackPlayerId()).contains("black-1");
+        assertThat(ended.version()).isEqualTo(2);
+    }
 }

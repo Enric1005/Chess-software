@@ -27,6 +27,10 @@ public record Game(String id, String whitePlayerId, Optional<String> blackPlayer
         return new Game(id, whitePlayerId, blackPlayerId, newStatus, position.after(move), played, version + 1);
     }
 
+    public Game endedAs(GameStatus finalStatus) {
+        return new Game(id, whitePlayerId, blackPlayerId, finalStatus, position, moves, version + 1);
+    }
+
     public Optional<Color> colorOf(String playerId) {
         if (whitePlayerId.equals(playerId)) return Optional.of(Color.White);
         if (blackPlayerId.equals(Optional.of(playerId))) return Optional.of(Color.Black);

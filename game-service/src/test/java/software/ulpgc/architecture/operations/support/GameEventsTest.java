@@ -1,6 +1,7 @@
 package software.ulpgc.architecture.operations.support;
 
 import software.ulpgc.architecture.operations.RecordingEventPublisher;
+import software.ulpgc.architecture.operations.RecordingMatchArchive;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.GameStatus;
@@ -19,7 +20,8 @@ class GameEventsTest {
     private static final Instant now = Instant.parse("2026-11-28T12:00:00Z");
 
     private final RecordingEventPublisher events = new RecordingEventPublisher();
-    private final GameEvents gameEvents = new GameEvents(events, () -> now, new FenPositionSerializer());
+    private final RecordingMatchArchive archive = new RecordingMatchArchive();
+    private final GameEvents gameEvents = new GameEvents(events, archive, () -> now, new FenPositionSerializer());
     private final Move kingPawn = new Move(Square.of("e2"), Square.of("e4"));
     private final Game started = Game.waiting("game-1", "white-1").joinedBy("black-1");
 
@@ -43,5 +45,16 @@ class GameEventsTest {
         gameEvents.moveMade(started.after(kingPawn, GameStatus.STALEMATE), "white-1", kingPawn);
 
         assertThat(events.published().getLast()).isEqualTo(new GameEnded("game-1", "STALEMATE", null, now));
+    }
+
+    @Test
+    void archivesOnlyWhenTheGameEnds() {
+        gameEvents.moveMade(started.after(kingPawn, GameStatus.IN_PROGRESS), "white-1", kingPawn);
+        assertThat(archive.archived()).isEmpty();
+
+        Game finished = started.after(kingPawn, GameStatus.CHECKMATE);
+        gameEvents.moveMade(finished, "white-1", kingPawn);
+
+        assertThat(archive.archived()).containsExactly(finished);
     }
 }

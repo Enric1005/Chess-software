@@ -6,12 +6,14 @@ import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.domain.ChessRules;
 import software.ulpgc.chess.architecture.domain.MoveValidator;
 import software.ulpgc.chess.architecture.domain.StatusEvaluator;
+import software.ulpgc.chess.architecture.operations.AbandonOperation;
 import software.ulpgc.chess.architecture.operations.CreateGameOperation;
 import software.ulpgc.chess.architecture.operations.support.GameEvents;
 import software.ulpgc.chess.architecture.operations.support.GameRepository;
 import software.ulpgc.chess.architecture.operations.JoinGameOperation;
 import software.ulpgc.chess.architecture.operations.MoveOperation;
 import software.ulpgc.chess.architecture.operations.ListGamesOperation;
+import software.ulpgc.chess.architecture.operations.ResignOperation;
 import software.ulpgc.chess.architecture.operations.RetrieveGameOperation;
 import software.ulpgc.chess.architecture.ports.Clock;
 import software.ulpgc.chess.architecture.ports.EventPublisher;
@@ -19,6 +21,7 @@ import software.ulpgc.chess.architecture.ports.GameDeserializer;
 import software.ulpgc.chess.architecture.ports.GameSerializer;
 import software.ulpgc.chess.architecture.ports.GameStore;
 import software.ulpgc.chess.architecture.ports.IdGenerator;
+import software.ulpgc.chess.architecture.ports.MatchArchive;
 import software.ulpgc.chess.architecture.ports.Operation;
 import software.ulpgc.chess.architecture.ports.PositionSerializer;
 import software.ulpgc.chess.infrastructure.adapters.FenBoardDeserializer;
@@ -33,6 +36,7 @@ import software.ulpgc.chess.infrastructure.adapters.JsonlEventPublisher;
 import software.ulpgc.chess.infrastructure.adapters.SystemClock;
 import software.ulpgc.chess.infrastructure.adapters.UuidIdGenerator;
 import software.ulpgc.chess.infrastructure.adapters.persistence.FileGameStore;
+import software.ulpgc.chess.infrastructure.adapters.persistence.FileMatchArchive;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -40,6 +44,7 @@ import java.nio.file.Path;
 public class Main {
     private static final int port = 8080;
     private static final String defaultDatalakePath = "./datalake";
+    private static final String defaultMatchArchivePath = "data/matches";
     private static final String jsonContentType = "application/json";
     private static final String textContentType = "text/plain; charset=utf-8";
 
@@ -57,7 +62,8 @@ public class Main {
         Clock clock = new SystemClock();
         EventPublisher events = new JsonlEventPublisher(datalakePath(), "game", clock);
         GameRepository games = new GameRepository(store, serializer, deserializer);
-        GameEvents gameEvents = new GameEvents(events, clock, positionSerializer);
+        MatchArchive archive = new FileMatchArchive(Path.of(defaultMatchArchivePath), serializer);
+        GameEvents gameEvents = new GameEvents(events, archive, clock, positionSerializer);
         MoveValidator validator = ChessRules.validator();
         StatusEvaluator statusEvaluator = ChessRules.statusEvaluator();
 
@@ -67,6 +73,8 @@ public class Main {
         config.routes.post("/games/{id}/join", context -> execute(context, new JoinGameOperation(games, clock, events)));
         config.routes.post("/games/{id}/moves", context -> execute(context,
                 new MoveOperation(games, new JsonMoveDeserializer(), validator, statusEvaluator, gameEvents)));
+        config.routes.post("/games/{id}/resign", context -> execute(context, new ResignOperation(games, gameEvents)));
+        config.routes.post("/games/{id}/abandon", context -> execute(context, new AbandonOperation(games, gameEvents)));
     }
 
     private static Path datalakePath() {
