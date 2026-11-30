@@ -1,0 +1,33 @@
+package software.ulpgc.infrastructure;
+
+import org.junit.jupiter.api.Test;
+import software.ulpgc.chess.infrastructure.Settings;
+
+import java.nio.file.Path;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class SettingsTest {
+
+    @Test
+    void usesDefaultsForLocalDevelopment() {
+        Settings settings = Settings.from(Map.of());
+
+        assertThat(settings.port()).isEqualTo(8080);
+        assertThat(settings.datalakePath()).isEqualTo(Path.of("./datalake"));
+        assertThat(settings.gamesPath()).isEqualTo(Path.of("games"));
+        assertThat(settings.matchesPath()).isEqualTo(Path.of("data/matches"));
+    }
+
+    @Test
+    void readsEachValueFromTheEnvironment() {
+        Settings settings = Settings.from(Map.of(
+                "PORT", "9090", "DATALAKE_PATH", "/datalake", "GAMES_PATH", "/data/games", "MATCHES_PATH", "/data/matches"));
+
+        assertThat(settings.port()).isEqualTo(9090);
+        assertThat(settings.datalakePath()).isEqualTo(Path.of("/datalake"));
+        assertThat(settings.gamesPath()).isEqualTo(Path.of("/data/games"));
+        assertThat(settings.matchesPath()).isEqualTo(Path.of("/data/matches"));
+    }
+}

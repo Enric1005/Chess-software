@@ -9,6 +9,7 @@ import software.ulpgc.chess.architecture.domain.StatusEvaluator;
 import software.ulpgc.chess.architecture.operations.AbandonOperation;
 import software.ulpgc.chess.architecture.operations.ClaimTimeoutOperation;
 import software.ulpgc.chess.architecture.operations.CreateGameOperation;
+import software.ulpgc.chess.architecture.operations.HealthOperation;
 import software.ulpgc.chess.architecture.operations.support.GameEvents;
 import software.ulpgc.chess.architecture.operations.support.GameRepository;
 import software.ulpgc.chess.architecture.operations.JoinGameOperation;
@@ -39,35 +40,32 @@ import software.ulpgc.chess.infrastructure.adapters.UuidIdGenerator;
 import software.ulpgc.chess.infrastructure.adapters.persistence.FileGameStore;
 import software.ulpgc.chess.infrastructure.adapters.persistence.FileMatchArchive;
 
-import java.io.File;
-import java.nio.file.Path;
 
 public class Main {
-    private static final int port = 8080;
-    private static final String defaultDatalakePath = "./datalake";
-    private static final String defaultMatchArchivePath = "data/matches";
     private static final String jsonContentType = "application/json";
     private static final String textContentType = "text/plain; charset=utf-8";
 
     static void main() {
-        Javalin.create(Main::init).start(port);
+        Settings settings = Settings.from(System.getenv());
+        Javalin.create(config -> init(config, settings)).start(settings.port());
     }
 
-    private static void init(JavalinConfig config) {
-        GameStore store = new FileGameStore(new File("games"));
+    private static void init(JavalinConfig config, Settings settings) {
+        GameStore store = new FileGameStore(settings.gamesPath().toFile());
         PositionSerializer positionSerializer = new FenPositionSerializer();
         GameSerializer serializer = new JsonGameSerializer(positionSerializer);
         GameDeserializer deserializer = new JsonGameDeserializer(
                 new FenPositionDeserializer(new FenBoardDeserializer(), new FenStateDeserializer()));
         IdGenerator idGenerator = new UuidIdGenerator();
         Clock clock = new SystemClock();
-        EventPublisher events = new JsonlEventPublisher(datalakePath(), "game", clock);
+        EventPublisher events = new JsonlEventPublisher(settings.datalakePath(), "game", clock);
         GameRepository games = new GameRepository(store, serializer, deserializer);
-        MatchArchive archive = new FileMatchArchive(Path.of(defaultMatchArchivePath), serializer);
+        MatchArchive archive = new FileMatchArchive(settings.matchesPath(), serializer);
         GameEvents gameEvents = new GameEvents(events, archive, clock, positionSerializer);
         MoveValidator validator = ChessRules.validator();
         StatusEvaluator statusEvaluator = ChessRules.statusEvaluator();
 
+        config.routes.get("/health", context -> execute(context, new HealthOperation()));
         config.routes.post("/games", context -> execute(context, new CreateGameOperation(games, idGenerator, clock, events)));
         config.routes.get("/games", context -> execute(context, new ListGamesOperation(store, serializer, deserializer)));
         config.routes.get("/games/{id}", context -> execute(context, new RetrieveGameOperation(games, serializer, clock)));
@@ -77,11 +75,6 @@ public class Main {
         config.routes.post("/games/{id}/resign", context -> execute(context, new ResignOperation(games, gameEvents)));
         config.routes.post("/games/{id}/abandon", context -> execute(context, new AbandonOperation(games, gameEvents)));
         config.routes.post("/games/{id}/claim-timeout", context -> execute(context, new ClaimTimeoutOperation(games, gameEvents, clock)));
-    }
-
-    private static Path datalakePath() {
-        String configured = System.getenv("DATALAKE_PATH");
-        return Path.of(configured == null ? defaultDatalakePath : configured);
     }
 
     private static void execute(Context context, Operation operation) {

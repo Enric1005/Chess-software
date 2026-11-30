@@ -1,0 +1,6 @@
+target/
+games/
+data/
+datalake/
+*.iml
+.idea/
