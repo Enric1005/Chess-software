@@ -31,7 +31,7 @@ class ResignOperationTest {
 
     @BeforeEach
     void startGame() {
-        games.save(Game.waiting("game-1", "white-1").joinedBy("black-1"));
+        games.save(Game.waiting("game-1", "white-1").joinedBy("black-1", now));
     }
 
     @Test
@@ -46,7 +46,7 @@ class ResignOperationTest {
     @Test
     void cannotMoveAfterResigning() {
         resign.execute(FakeInput.forGame("game-1", "white-1", ""));
-        Operation move = new MoveOperation(games, new JsonMoveDeserializer(), ChessRules.validator(), ChessRules.statusEvaluator(), gameEvents);
+        Operation move = new MoveOperation(games, new JsonMoveDeserializer(), ChessRules.validator(), ChessRules.statusEvaluator(), gameEvents, () -> now);
 
         assertThat(move.execute(FakeInput.forGame("game-1", "white-1", "{\"from\":\"e2\",\"to\":\"e4\"}")))
                 .isEqualTo(Operation.Output.conflict(MoveOperation.notInProgressReason));

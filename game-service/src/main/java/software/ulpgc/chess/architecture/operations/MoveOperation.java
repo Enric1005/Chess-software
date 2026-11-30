@@ -9,9 +9,11 @@ import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.board.Color;
+import software.ulpgc.chess.architecture.ports.Clock;
 import software.ulpgc.chess.architecture.ports.MoveDeserializer;
 import software.ulpgc.chess.architecture.ports.Operation;
 
+import java.time.Instant;
 import java.util.Optional;
 
 public class MoveOperation implements Operation {
@@ -19,20 +21,23 @@ public class MoveOperation implements Operation {
     public static final String notInProgressReason = "La partida no está en curso";
     public static final String notAPlayerReason = "No juegas en esta partida";
     public static final String notYourTurnReason = "No es tu turno";
+    public static final String timeRanOutReason = "Se te ha acabado el tiempo";
 
     private final GameRepository games;
     private final MoveDeserializer moveDeserializer;
     private final MoveValidator validator;
     private final StatusEvaluator statusEvaluator;
     private final GameEvents gameEvents;
+    private final Clock clock;
 
     public MoveOperation(GameRepository games, MoveDeserializer moveDeserializer, MoveValidator validator,
-                         StatusEvaluator statusEvaluator, GameEvents gameEvents) {
+                         StatusEvaluator statusEvaluator, GameEvents gameEvents, Clock clock) {
         this.games = games;
         this.moveDeserializer = moveDeserializer;
         this.validator = validator;
         this.statusEvaluator = statusEvaluator;
         this.gameEvents = gameEvents;
+        this.clock = clock;
     }
 
     @Override
@@ -50,15 +55,24 @@ public class MoveOperation implements Operation {
         if (game.status() != GameStatus.IN_PROGRESS) return Output.conflict(notInProgressReason);
         Optional<Color> color = game.colorOf(player);
         if (color.isEmpty()) return Output.forbidden(notAPlayerReason);
-        if (color.get() != game.position().state().side()) return Output.badRequest(notYourTurnReason);
+        if (color.get() != game.sideToMove()) return Output.badRequest(notYourTurnReason);
+        Instant now = clock.now();
+        if (game.clock().hasRunOut(game.sideToMove(), now)) return timeRanOut(game, color.get());
         Optional<String> violation = validator.firstViolation(game.position(), move);
         if (violation.isPresent()) return Output.badRequest(violation.get());
-        return play(game, player, move);
+        return play(game, player, move, now);
     }
 
-    private Output play(Game game, String player, Move move) {
+    private Output timeRanOut(Game game, Color mover) {
+        Game timedOut = game.endedAs(GameStatus.TIMEOUT);
+        games.save(timedOut);
+        gameEvents.gameEnded(timedOut, timedOut.playerOf(mover.opposite()).get());
+        return Output.conflict(timeRanOutReason);
+    }
+
+    private Output play(Game game, String player, Move move, Instant now) {
         GameStatus status = statusEvaluator.evaluate(game.position().after(move));
-        Game played = game.after(move, status);
+        Game played = game.after(move, status, now);
         String json = games.save(played);
         gameEvents.moveMade(played, player, move);
         return Output.ok(json);

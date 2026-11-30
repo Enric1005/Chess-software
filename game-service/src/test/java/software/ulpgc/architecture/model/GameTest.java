@@ -1,5 +1,8 @@
 package software.ulpgc.architecture.model;
 
+import java.time.Duration;
+import software.ulpgc.chess.architecture.model.GameClock;
+import java.time.Instant;
 import software.ulpgc.chess.architecture.model.board.Color;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.Game;
@@ -15,6 +18,8 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class GameTest {
+    private static final Instant now = Instant.parse("2026-11-28T12:00:00Z");
+
 
     @Test
     void newGameWaitsForAnOpponentInTheInitialPosition() {
@@ -30,7 +35,7 @@ class GameTest {
     @Test
     void keepsADefensiveCopyOfItsMoves() {
         List<Move> moves = new ArrayList<>(List.of(new Move(Square.of("e2"), Square.of("e4"))));
-        Game game = new Game("game-1", "white-1", Optional.of("black-1"), GameStatus.IN_PROGRESS, Position.initial(), moves, 1);
+        Game game = new Game("game-1", "white-1", Optional.of("black-1"), GameStatus.IN_PROGRESS, Position.initial(), moves, GameClock.unlimited(), 1);
 
         moves.clear();
 
@@ -39,7 +44,7 @@ class GameTest {
 
     @Test
     void joiningAddsBlackStartsTheGameAndBumpsTheVersion() {
-        Game joined = Game.waiting("game-1", "white-1").joinedBy("black-1");
+        Game joined = Game.waiting("game-1", "white-1").joinedBy("black-1", now);
 
         assertThat(joined.blackPlayerId()).contains("black-1");
         assertThat(joined.status()).isEqualTo(GameStatus.IN_PROGRESS);
@@ -49,9 +54,9 @@ class GameTest {
     @Test
     void playingAMoveUpdatesPositionMovesStatusAndVersion() {
         Move kingPawn = new Move(Square.of("e2"), Square.of("e4"));
-        Game started = Game.waiting("game-1", "white-1").joinedBy("black-1");
+        Game started = Game.waiting("game-1", "white-1").joinedBy("black-1", now);
 
-        Game played = started.after(kingPawn, GameStatus.IN_PROGRESS);
+        Game played = started.after(kingPawn, GameStatus.IN_PROGRESS, now);
 
         assertThat(played.position()).isEqualTo(Position.initial().after(kingPawn));
         assertThat(played.moves()).containsExactly(kingPawn);
@@ -61,7 +66,7 @@ class GameTest {
 
     @Test
     void knowsTheColorOfEachPlayer() {
-        Game game = Game.waiting("game-1", "white-1").joinedBy("black-1");
+        Game game = Game.waiting("game-1", "white-1").joinedBy("black-1", now);
 
         assertThat(game.colorOf("white-1")).contains(Color.White);
         assertThat(game.colorOf("black-1")).contains(Color.Black);
@@ -72,7 +77,7 @@ class GameTest {
 
     @Test
     void endingKeepsPlayersAndPositionAndBumpsTheVersion() {
-        Game started = Game.waiting("game-1", "white-1").joinedBy("black-1");
+        Game started = Game.waiting("game-1", "white-1").joinedBy("black-1", now);
 
         Game ended = started.endedAs(GameStatus.RESIGNED);
 
@@ -80,5 +85,26 @@ class GameTest {
         assertThat(ended.position()).isEqualTo(started.position());
         assertThat(ended.blackPlayerId()).contains("black-1");
         assertThat(ended.version()).isEqualTo(2);
+    }
+
+    @Test
+    void joiningStartsTheClockAndMovingRunsIt() {
+        Game started = Game.waiting("game-1", "white-1").joinedBy("black-1", now);
+
+        Game played = started.after(new Move(Square.of("e2"), Square.of("e4")), GameStatus.IN_PROGRESS, now.plusSeconds(30));
+
+        assertThat(started.clock().turnStartedAt()).contains(now);
+        assertThat(played.clock().whiteRemaining()).isEqualTo(Duration.ofSeconds(570));
+        assertThat(played.sideToMove()).isEqualTo(Color.Black);
+    }
+
+    @Test
+    void readingTheClockOnlyAffectsGamesInProgress() {
+        Game waiting = Game.waiting("game-1", "white-1");
+        Game started = waiting.joinedBy("black-1", now);
+
+        assertThat(waiting.clockReadAt(now.plusSeconds(60))).isEqualTo(waiting);
+        assertThat(started.clockReadAt(now.plusSeconds(60)).clock().whiteRemaining()).isEqualTo(Duration.ofSeconds(540));
+        assertThat(started.clockReadAt(now.plusSeconds(60)).version()).isEqualTo(started.version());
     }
 }

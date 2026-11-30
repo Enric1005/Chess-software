@@ -1,5 +1,8 @@
 package software.ulpgc.infrastructure.adapters;
 
+import java.time.Instant;
+import java.time.Duration;
+import software.ulpgc.chess.architecture.model.GameClock;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
@@ -53,7 +56,8 @@ class JsonGameSerializationTest {
         Move kingPawn = new Move(Square.of("e2"), Square.of("e4"));
         Move promotion = new Move(Square.of("a7"), Square.of("a8"), Optional.of(Piece.WhiteQueen));
         Game game = new Game("game-2", "white-1", Optional.of("black-1"), GameStatus.IN_PROGRESS,
-                Position.initial().after(kingPawn), List.of(kingPawn, promotion), 7);
+                Position.initial().after(kingPawn), List.of(kingPawn, promotion),
+                new GameClock(Optional.of(Duration.ofMinutes(5)), Duration.ofMillis(281_500), Duration.ofMinutes(5), Optional.of(Instant.parse("2026-11-28T12:00:00Z"))), 7);
 
         assertThat(deserializer.deserialize(serializer.serialize(game))).isEqualTo(game);
     }
@@ -64,5 +68,12 @@ class JsonGameSerializationTest {
 
         assertThat(JsonParser.parseString(json).getAsJsonArray()).hasSize(2);
         assertThat(serializer.serializeAll(List.of())).isEqualTo("[]");
+    }
+
+    @Test
+    void roundTripsAnUnlimitedGame() {
+        Game game = Game.waiting("game-3", "white-1", GameClock.unlimited()).joinedBy("black-1", Instant.parse("2026-11-28T12:00:00Z"));
+
+        assertThat(deserializer.deserialize(serializer.serialize(game))).isEqualTo(game);
     }
 }

@@ -1,5 +1,6 @@
 package software.ulpgc.infrastructure.adapters.persistence;
 
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.architecture.operations.GameJson;
@@ -15,13 +16,15 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class FileMatchArchiveTest {
+    private static final Instant now = Instant.parse("2026-11-28T12:00:00Z");
+
     @TempDir
     Path root;
 
     @Test
     void writesTheFinishedGameAsJsonNamedByItsId() throws IOException {
         MatchArchive archive = new FileMatchArchive(root.resolve("matches"), GameJson.serializer());
-        Game finished = Game.waiting("game-1", "white-1").joinedBy("black-1").endedAs(GameStatus.RESIGNED);
+        Game finished = Game.waiting("game-1", "white-1").joinedBy("black-1", now).endedAs(GameStatus.RESIGNED);
 
         archive.archive(finished);
 

@@ -56,7 +56,7 @@ class JoinGameOperationTest {
 
     @Test
     void cannotJoinAGameThatAlreadyHasTwoPlayers() {
-        games.save(Game.waiting("game-1", "white-1").joinedBy("black-1"));
+        games.save(Game.waiting("game-1", "white-1").joinedBy("black-1", now));
 
         assertThat(join.execute(FakeInput.forGame("game-1", "third-1", "")))
                 .isEqualTo(Operation.Output.conflict(JoinGameOperation.notWaitingReason));

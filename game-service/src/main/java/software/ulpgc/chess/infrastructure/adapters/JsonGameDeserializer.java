@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import software.ulpgc.chess.architecture.model.Game;
+import software.ulpgc.chess.architecture.model.GameClock;
 import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.board.Piece;
@@ -12,6 +13,8 @@ import software.ulpgc.chess.architecture.model.board.Square;
 import software.ulpgc.chess.architecture.ports.GameDeserializer;
 import software.ulpgc.chess.architecture.ports.PositionDeserializer;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -33,7 +36,16 @@ public class JsonGameDeserializer implements GameDeserializer {
                 GameStatus.valueOf(json.get("status").getAsString()),
                 positionDeserializer.deserialize(json.get("fen").getAsString()),
                 movesOf(json.getAsJsonArray("moves")),
+                clockOf(json.getAsJsonObject("clock")),
                 json.get("version").getAsInt());
+    }
+
+    private GameClock clockOf(JsonObject json) {
+        return new GameClock(
+                optionalString(json, "limitSeconds").map(seconds -> Duration.ofSeconds(Long.parseLong(seconds))),
+                Duration.ofMillis(json.get("whiteRemainingMillis").getAsLong()),
+                Duration.ofMillis(json.get("blackRemainingMillis").getAsLong()),
+                optionalString(json, "turnStartedAt").map(Instant::parse));
     }
 
     private Optional<String> optionalString(JsonObject json, String name) {

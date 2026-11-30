@@ -1,5 +1,8 @@
 package software.ulpgc.architecture.operations;
 
+import java.util.Map;
+import java.util.List;
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.events.GameCreated;
@@ -51,5 +54,30 @@ class CreateGameOperationTest {
         assertThat(blankHeader.status()).isEqualTo(400);
         assertThat(store.loadAll()).isEmpty();
         assertThat(events.published()).isEmpty();
+    }
+
+    @Test
+    void usesTenMinutesUnlessTheCreatorChoosesAnotherTime() {
+        Game byDefault = created(FakeInput.withHeader(PlayerHeader.name, "player-1"));
+        Game fiveMinutes = created(new FakeInput("", Map.of(), Map.of("minutes", "5"), Map.of(PlayerHeader.name, "player-1")));
+        Game unlimited = created(new FakeInput("", Map.of(), Map.of("minutes", "unlimited"), Map.of(PlayerHeader.name, "player-1")));
+
+        assertThat(byDefault.clock().limit()).contains(Duration.ofMinutes(10));
+        assertThat(fiveMinutes.clock().limit()).contains(Duration.ofMinutes(5));
+        assertThat(unlimited.clock().isLimited()).isFalse();
+    }
+
+    @Test
+    void rejectsTimesOutsideTheOffer() {
+        for (String minutes : List.of("7", "0", "-5", "abc", "")) {
+            Operation.Output output = create.execute(new FakeInput("", Map.of(), Map.of("minutes", minutes), Map.of(PlayerHeader.name, "player-1")));
+
+            assertThat(output).as(minutes).isEqualTo(Operation.Output.badRequest(CreateGameOperation.invalidTimeReason));
+        }
+        assertThat(events.published()).isEmpty();
+    }
+
+    private Game created(FakeInput input) {
+        return GameJson.deserializer().deserialize(create.execute(input).body());
     }
 }

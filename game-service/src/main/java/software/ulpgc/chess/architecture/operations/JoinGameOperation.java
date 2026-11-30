@@ -37,7 +37,7 @@ public class JoinGameOperation implements Operation {
     private Output join(Game game, String player) {
         if (game.status() != GameStatus.WAITING) return Output.conflict(notWaitingReason);
         if (game.whitePlayerId().equals(player)) return Output.badRequest(ownGameReason);
-        Game joined = game.joinedBy(player);
+        Game joined = game.joinedBy(player, clock.now());
         String json = games.save(joined);
         events.publish(new PlayerJoined(joined.id(), player, clock.now()));
         return Output.ok(json);

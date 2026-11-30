@@ -7,6 +7,7 @@ import software.ulpgc.chess.architecture.domain.ChessRules;
 import software.ulpgc.chess.architecture.domain.MoveValidator;
 import software.ulpgc.chess.architecture.domain.StatusEvaluator;
 import software.ulpgc.chess.architecture.operations.AbandonOperation;
+import software.ulpgc.chess.architecture.operations.ClaimTimeoutOperation;
 import software.ulpgc.chess.architecture.operations.CreateGameOperation;
 import software.ulpgc.chess.architecture.operations.support.GameEvents;
 import software.ulpgc.chess.architecture.operations.support.GameRepository;
@@ -69,12 +70,13 @@ public class Main {
 
         config.routes.post("/games", context -> execute(context, new CreateGameOperation(games, idGenerator, clock, events)));
         config.routes.get("/games", context -> execute(context, new ListGamesOperation(store, serializer, deserializer)));
-        config.routes.get("/games/{id}", context -> execute(context, new RetrieveGameOperation(store)));
+        config.routes.get("/games/{id}", context -> execute(context, new RetrieveGameOperation(games, serializer, clock)));
         config.routes.post("/games/{id}/join", context -> execute(context, new JoinGameOperation(games, clock, events)));
         config.routes.post("/games/{id}/moves", context -> execute(context,
-                new MoveOperation(games, new JsonMoveDeserializer(), validator, statusEvaluator, gameEvents)));
+                new MoveOperation(games, new JsonMoveDeserializer(), validator, statusEvaluator, gameEvents, clock)));
         config.routes.post("/games/{id}/resign", context -> execute(context, new ResignOperation(games, gameEvents)));
         config.routes.post("/games/{id}/abandon", context -> execute(context, new AbandonOperation(games, gameEvents)));
+        config.routes.post("/games/{id}/claim-timeout", context -> execute(context, new ClaimTimeoutOperation(games, gameEvents, clock)));
     }
 
     private static Path datalakePath() {

@@ -46,7 +46,7 @@ class AbandonOperationTest {
 
     @Test
     void aGameInProgressIsLeftByResigningNotByAbandoning() {
-        games.save(Game.waiting("game-1", "white-1").joinedBy("black-1"));
+        games.save(Game.waiting("game-1", "white-1").joinedBy("black-1", now));
 
         assertThat(abandon.execute(FakeInput.forGame("game-1", "white-1", "")))
                 .isEqualTo(Operation.Output.conflict(AbandonOperation.inProgressReason));
@@ -57,7 +57,7 @@ class AbandonOperationTest {
     @Test
     void onlyTheCreatorCanCloseTheRoomAndOnlyOnce() {
         games.save(Game.waiting("game-1", "white-1"));
-        games.save(Game.waiting("game-2", "white-2").joinedBy("black-2").endedAs(GameStatus.CHECKMATE));
+        games.save(Game.waiting("game-2", "white-2").joinedBy("black-2", now).endedAs(GameStatus.CHECKMATE));
 
         assertThat(abandon.execute(FakeInput.forGame("game-1", "stranger", "")))
                 .isEqualTo(Operation.Output.forbidden(AbandonOperation.notCreatorReason));

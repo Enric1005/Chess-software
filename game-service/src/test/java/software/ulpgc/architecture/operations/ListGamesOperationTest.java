@@ -1,5 +1,6 @@
 package software.ulpgc.architecture.operations;
 
+import software.ulpgc.chess.architecture.model.GameClock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.Game;
@@ -20,7 +21,7 @@ class ListGamesOperationTest {
     private final GameSerializer serializer = GameJson.serializer();
     private final Operation list = new ListGamesOperation(store, serializer, GameJson.deserializer());
     private final Game waiting = Game.waiting("game-1", "player-1");
-    private final Game playing = new Game("game-2", "player-2", Optional.of("player-3"), GameStatus.IN_PROGRESS, Position.initial(), List.of(), 1);
+    private final Game playing = new Game("game-2", "player-2", Optional.of("player-3"), GameStatus.IN_PROGRESS, Position.initial(), List.of(), GameClock.unlimited(), 1);
 
     @BeforeEach
     void storeGames() {
