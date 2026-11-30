@@ -1,0 +1,31 @@
+name: chess-software
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Define MYSQL_ROOT_PASSWORD en .env}
+      MYSQL_USER: ${MYSQL_USER:-chess}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  game-service:
+    build: ./game-service
+    environment:
+      DATALAKE_PATH: /datalake
+      GAMES_PATH: /data/games
+      MATCHES_PATH: /data/matches
+    volumes:
+      - ./datalake:/datalake
+      - game-data:/data
+
+volumes:
+  mysql-data:
+  game-data:
