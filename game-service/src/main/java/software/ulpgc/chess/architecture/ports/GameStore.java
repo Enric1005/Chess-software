@@ -1,5 +1,8 @@
 package software.ulpgc.chess.architecture.ports;
 
+import software.ulpgc.chess.architecture.model.Game;
+import software.ulpgc.chess.architecture.model.GameStatus;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -8,5 +11,7 @@ public interface GameStore {
 
     List<String> loadAll();
 
-    void save(String id, String game);
+    List<String> loadIn(GameStatus status);
+
+    void save(Game game, String json);
 }

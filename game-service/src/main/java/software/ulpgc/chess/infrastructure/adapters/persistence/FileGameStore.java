@@ -1,5 +1,8 @@
 package software.ulpgc.chess.infrastructure.adapters.persistence;
 
+import software.ulpgc.chess.architecture.model.Game;
+import software.ulpgc.chess.architecture.model.GameStatus;
+import software.ulpgc.chess.architecture.ports.GameDeserializer;
 import software.ulpgc.chess.architecture.ports.GameStore;
 
 import java.io.File;
@@ -17,9 +20,11 @@ public class FileGameStore implements GameStore {
     private static final String validId = "[A-Za-z0-9-]{9,}";
 
     private final File root;
+    private final GameDeserializer deserializer;
 
-    public FileGameStore(File root) {
+    public FileGameStore(File root, GameDeserializer deserializer) {
         this.root = root;
+        this.deserializer = deserializer;
     }
 
     @Override
@@ -34,8 +39,17 @@ public class FileGameStore implements GameStore {
     }
 
     @Override
-    public void save(String id, String game) {
-        unchecked(() -> write(toFile(id).toPath(), game));
+    public List<String> loadIn(GameStatus status) {
+        List<String> games = new ArrayList<>();
+        for (String json : loadAll()) {
+            if (deserializer.deserialize(json).status() == status) games.add(json);
+        }
+        return games;
+    }
+
+    @Override
+    public void save(Game game, String json) {
+        unchecked(() -> write(toFile(game.id()).toPath(), json));
     }
 
     private Optional<String> loadFile(Path file) throws IOException {

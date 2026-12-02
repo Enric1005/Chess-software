@@ -19,14 +19,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ListGamesOperationTest {
     private final GameStore store = new InMemoryGameStore();
     private final GameSerializer serializer = GameJson.serializer();
-    private final Operation list = new ListGamesOperation(store, serializer, GameJson.deserializer());
+    private final Operation list = new ListGamesOperation(GameJson.repository(store), serializer);
     private final Game waiting = Game.waiting("game-1", "player-1");
-    private final Game playing = new Game("game-2", "player-2", Optional.of("player-3"), GameStatus.IN_PROGRESS, Position.initial(), List.of(), GameClock.unlimited(), 1);
+    private final Game playing = new Game("game-2", "player-2", Optional.of("player-3"), GameStatus.IN_PROGRESS, Position.initial(), List.of(), GameClock.unlimited(), 0);
 
     @BeforeEach
     void storeGames() {
-        store.save(waiting.id(), serializer.serialize(waiting));
-        store.save(playing.id(), serializer.serialize(playing));
+        store.save(waiting, serializer.serialize(waiting));
+        store.save(playing, serializer.serialize(playing));
     }
 
     @Test

@@ -1,10 +1,13 @@
 package software.ulpgc.chess.architecture.operations.support;
 
 import software.ulpgc.chess.architecture.model.Game;
+import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.ports.GameDeserializer;
 import software.ulpgc.chess.architecture.ports.GameSerializer;
 import software.ulpgc.chess.architecture.ports.GameStore;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class GameRepository {
@@ -24,9 +27,25 @@ public class GameRepository {
         return Optional.of(deserializer.deserialize(json.get()));
     }
 
+    public List<Game> findAll() {
+        return deserialized(store.loadAll());
+    }
+
+    public List<Game> findIn(GameStatus status) {
+        return deserialized(store.loadIn(status));
+    }
+
     public String save(Game game) {
         String json = serializer.serialize(game);
-        store.save(game.id(), json);
+        store.save(game, json);
         return json;
+    }
+
+    private List<Game> deserialized(List<String> jsons) {
+        List<Game> games = new ArrayList<>();
+        for (String json : jsons) {
+            games.add(deserializer.deserialize(json));
+        }
+        return games;
     }
 }

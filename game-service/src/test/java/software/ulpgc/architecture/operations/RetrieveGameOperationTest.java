@@ -19,8 +19,9 @@ class RetrieveGameOperationTest {
 
     @Test
     void returnsTheStoredGame() {
-        String json = GameJson.serializer().serialize(Game.waiting("game-1", "player-1"));
-        store.save("game-1", json);
+        Game game = Game.waiting("game-1", "player-1");
+        String json = GameJson.serializer().serialize(game);
+        store.save(game, json);
 
         assertThat(retrieve.execute(FakeInput.withPathParam("id", "game-1"))).isEqualTo(Operation.Output.ok(json));
     }

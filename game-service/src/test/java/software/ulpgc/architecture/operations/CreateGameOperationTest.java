@@ -78,6 +78,7 @@ class CreateGameOperationTest {
     }
 
     private Game created(FakeInput input) {
-        return GameJson.deserializer().deserialize(create.execute(input).body());
+        Operation fresh = new CreateGameOperation(GameJson.repository(new InMemoryGameStore()), () -> "game-1", () -> now, events);
+        return GameJson.deserializer().deserialize(fresh.execute(input).body());
     }
 }

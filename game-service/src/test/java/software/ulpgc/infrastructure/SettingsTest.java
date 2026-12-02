@@ -18,6 +18,18 @@ class SettingsTest {
         assertThat(settings.datalakePath()).isEqualTo(Path.of("./datalake"));
         assertThat(settings.gamesPath()).isEqualTo(Path.of("games"));
         assertThat(settings.matchesPath()).isEqualTo(Path.of("data/matches"));
+        assertThat(settings.mysqlUrl()).isEmpty();
+        assertThat(settings.mysqlUser()).isEqualTo("chess");
+    }
+
+    @Test
+    void readsTheMysqlConnectionWhenGiven() {
+        Settings settings = Settings.from(Map.of(
+                "MYSQL_URL", "jdbc:mysql://mysql:3306/game", "MYSQL_USER", "player", "MYSQL_PASSWORD", "secret"));
+
+        assertThat(settings.mysqlUrl()).contains("jdbc:mysql://mysql:3306/game");
+        assertThat(settings.mysqlUser()).isEqualTo("player");
+        assertThat(settings.mysqlPassword()).isEqualTo("secret");
     }
 
     @Test
