@@ -7,10 +7,8 @@ import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.events.GameEnded;
 import software.ulpgc.chess.architecture.operations.ClaimTimeoutOperation;
 import software.ulpgc.chess.architecture.operations.MoveOperation;
-import software.ulpgc.chess.architecture.operations.support.GameEvents;
 import software.ulpgc.chess.architecture.operations.support.GameRepository;
 import software.ulpgc.chess.architecture.ports.Operation;
-import software.ulpgc.chess.infrastructure.adapters.FenPositionSerializer;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -26,7 +24,7 @@ class ClaimTimeoutOperationTest {
     private final RecordingEventPublisher events = new RecordingEventPublisher();
     private final RecordingMatchArchive archive = new RecordingMatchArchive();
     private final Operation claim = new ClaimTimeoutOperation(games,
-            new GameEvents(events, archive, now::get, new FenPositionSerializer()), now::get);
+            TestGameEvents.recordingInto(events, archive, now::get), now::get);
 
     @Test
     void theOpponentWinsWhenTheSideToMoveRunsOutOfTime() {

@@ -20,7 +20,7 @@ class JoinGameOperationTest {
 
     private final GameRepository games = GameJson.repository(new InMemoryGameStore());
     private final RecordingEventPublisher events = new RecordingEventPublisher();
-    private final Operation join = new JoinGameOperation(games, () -> now, events);
+    private final Operation join = new JoinGameOperation(games, () -> now, TestGameEvents.recordingInto(events, new RecordingMatchArchive(), () -> now));
 
     @Test
     void secondPlayerJoinsWithBlackAndTheGameStarts() {

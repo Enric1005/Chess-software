@@ -6,10 +6,8 @@ import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.events.GameEnded;
 import software.ulpgc.chess.architecture.operations.AbandonOperation;
 import software.ulpgc.chess.architecture.operations.JoinGameOperation;
-import software.ulpgc.chess.architecture.operations.support.GameEvents;
 import software.ulpgc.chess.architecture.operations.support.GameRepository;
 import software.ulpgc.chess.architecture.ports.Operation;
-import software.ulpgc.chess.infrastructure.adapters.FenPositionSerializer;
 
 import java.time.Instant;
 
@@ -21,7 +19,7 @@ class AbandonOperationTest {
     private final GameRepository games = GameJson.repository(new InMemoryGameStore());
     private final RecordingEventPublisher events = new RecordingEventPublisher();
     private final RecordingMatchArchive archive = new RecordingMatchArchive();
-    private final Operation abandon = new AbandonOperation(games, new GameEvents(events, archive, () -> now, new FenPositionSerializer()));
+    private final Operation abandon = new AbandonOperation(games, TestGameEvents.recordingInto(events, archive, () -> now));
 
     @Test
     void abandoningAWaitingRoomClosesItWithoutWinner() {
@@ -40,7 +38,7 @@ class AbandonOperationTest {
         games.save(Game.waiting("game-1", "white-1"));
         abandon.execute(FakeInput.forGame("game-1", "white-1", ""));
 
-        assertThat(new JoinGameOperation(games, () -> now, events).execute(FakeInput.forGame("game-1", "black-1", "")))
+        assertThat(new JoinGameOperation(games, () -> now, TestGameEvents.recordingInto(events, archive, () -> now)).execute(FakeInput.forGame("game-1", "black-1", "")))
                 .isEqualTo(Operation.Output.conflict(JoinGameOperation.notWaitingReason));
     }
 

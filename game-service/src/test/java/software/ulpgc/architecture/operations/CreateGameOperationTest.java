@@ -20,7 +20,7 @@ class CreateGameOperationTest {
 
     private final GameStore store = new InMemoryGameStore();
     private final RecordingEventPublisher events = new RecordingEventPublisher();
-    private final Operation create = new CreateGameOperation(GameJson.repository(store), () -> "game-1", () -> now, events);
+    private final Operation create = new CreateGameOperation(GameJson.repository(store), () -> "game-1", TestGameEvents.recordingInto(events, new RecordingMatchArchive(), () -> now));
 
     @Test
     void createsAWaitingGameWithTheCallerAsWhite() {
@@ -78,7 +78,7 @@ class CreateGameOperationTest {
     }
 
     private Game created(FakeInput input) {
-        Operation fresh = new CreateGameOperation(GameJson.repository(new InMemoryGameStore()), () -> "game-1", () -> now, events);
+        Operation fresh = new CreateGameOperation(GameJson.repository(new InMemoryGameStore()), () -> "game-1", TestGameEvents.recordingInto(events, new RecordingMatchArchive(), () -> now));
         return GameJson.deserializer().deserialize(fresh.execute(input).body());
     }
 }

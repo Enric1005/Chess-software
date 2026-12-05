@@ -21,12 +21,14 @@ import software.ulpgc.chess.architecture.ports.Clock;
 import software.ulpgc.chess.architecture.ports.ConcurrentGameUpdateException;
 import software.ulpgc.chess.architecture.ports.EventPublisher;
 import software.ulpgc.chess.architecture.ports.GameDeserializer;
+import software.ulpgc.chess.architecture.ports.GameListener;
 import software.ulpgc.chess.architecture.ports.GameSerializer;
 import software.ulpgc.chess.architecture.ports.GameStore;
 import software.ulpgc.chess.architecture.ports.IdGenerator;
 import software.ulpgc.chess.architecture.ports.MatchArchive;
 import software.ulpgc.chess.architecture.ports.Operation;
 import software.ulpgc.chess.architecture.ports.PositionSerializer;
+import software.ulpgc.chess.infrastructure.adapters.DatalakeListener;
 import software.ulpgc.chess.infrastructure.adapters.FenBoardDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.FenPositionDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.FenPositionSerializer;
@@ -36,6 +38,7 @@ import software.ulpgc.chess.infrastructure.adapters.JsonGameDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.JsonGameSerializer;
 import software.ulpgc.chess.infrastructure.adapters.JsonMoveDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.JsonlEventPublisher;
+import software.ulpgc.chess.infrastructure.adapters.MatchArchiveListener;
 import software.ulpgc.chess.infrastructure.adapters.SystemClock;
 import software.ulpgc.chess.infrastructure.adapters.UuidIdGenerator;
 import software.ulpgc.chess.infrastructure.adapters.persistence.FileGameStore;
@@ -43,6 +46,7 @@ import software.ulpgc.chess.infrastructure.adapters.persistence.FileMatchArchive
 import software.ulpgc.chess.infrastructure.adapters.persistence.MySqlDatabase;
 import software.ulpgc.chess.infrastructure.adapters.persistence.MySqlGameStore;
 
+import java.util.List;
 
 public class Main {
     private static final String concurrentUpdateReason = "La partida ha cambiado mientras jugabas: vuelve a intentarlo";
@@ -65,15 +69,16 @@ public class Main {
         EventPublisher events = new JsonlEventPublisher(settings.datalakePath(), "game", clock);
         GameRepository games = new GameRepository(store, serializer, deserializer);
         MatchArchive archive = new FileMatchArchive(settings.matchesPath(), serializer);
-        GameEvents gameEvents = new GameEvents(events, archive, clock, positionSerializer);
+        List<GameListener> listeners = List.of(new MatchArchiveListener(archive), new DatalakeListener(events));
+        GameEvents gameEvents = new GameEvents(listeners, clock, positionSerializer);
         MoveValidator validator = ChessRules.validator();
         StatusEvaluator statusEvaluator = ChessRules.statusEvaluator();
 
         config.routes.get("/health", context -> execute(context, new HealthOperation()));
-        config.routes.post("/games", context -> execute(context, new CreateGameOperation(games, idGenerator, clock, events)));
+        config.routes.post("/games", context -> execute(context, new CreateGameOperation(games, idGenerator, gameEvents)));
         config.routes.get("/games", context -> execute(context, new ListGamesOperation(games, serializer)));
         config.routes.get("/games/{id}", context -> execute(context, new RetrieveGameOperation(games, serializer, clock)));
-        config.routes.post("/games/{id}/join", context -> execute(context, new JoinGameOperation(games, clock, events)));
+        config.routes.post("/games/{id}/join", context -> execute(context, new JoinGameOperation(games, clock, gameEvents)));
         config.routes.post("/games/{id}/moves", context -> execute(context,
                 new MoveOperation(games, new JsonMoveDeserializer(), validator, statusEvaluator, gameEvents, clock)));
         config.routes.post("/games/{id}/resign", context -> execute(context, new ResignOperation(games, gameEvents)));

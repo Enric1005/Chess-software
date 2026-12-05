@@ -10,7 +10,6 @@ import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.events.GameEnded;
 import software.ulpgc.chess.architecture.model.events.MoveMade;
-import software.ulpgc.chess.architecture.operations.support.GameEvents;
 import software.ulpgc.chess.architecture.operations.support.GameRepository;
 import software.ulpgc.chess.architecture.operations.MoveOperation;
 import software.ulpgc.chess.architecture.operations.RetrieveGameOperation;
@@ -19,7 +18,6 @@ import software.ulpgc.chess.architecture.model.board.Piece;
 import software.ulpgc.chess.architecture.model.board.Square;
 import software.ulpgc.chess.infrastructure.adapters.FenBoardDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.FenPositionDeserializer;
-import software.ulpgc.chess.infrastructure.adapters.FenPositionSerializer;
 import software.ulpgc.chess.infrastructure.adapters.FenStateDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.JsonMoveDeserializer;
 
@@ -37,7 +35,7 @@ class MoveOperationTest {
     private final RecordingEventPublisher events = new RecordingEventPublisher();
     private final RecordingMatchArchive archive = new RecordingMatchArchive();
     private final Operation move = new MoveOperation(games, new JsonMoveDeserializer(), ChessRules.validator(),
-            ChessRules.statusEvaluator(), new GameEvents(events, archive, () -> now, new FenPositionSerializer()), current::get);
+            ChessRules.statusEvaluator(), TestGameEvents.recordingInto(events, archive, () -> now), current::get);
 
     @BeforeEach
     void startGame() {

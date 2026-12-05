@@ -1,12 +1,10 @@
 package software.ulpgc.chess.architecture.operations;
 
 import software.ulpgc.chess.architecture.operations.support.PlayerHeader;
+import software.ulpgc.chess.architecture.operations.support.GameEvents;
 import software.ulpgc.chess.architecture.operations.support.GameRepository;
 import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.GameClock;
-import software.ulpgc.chess.architecture.model.events.GameCreated;
-import software.ulpgc.chess.architecture.ports.Clock;
-import software.ulpgc.chess.architecture.ports.EventPublisher;
 import software.ulpgc.chess.architecture.ports.IdGenerator;
 import software.ulpgc.chess.architecture.ports.Operation;
 
@@ -20,13 +18,11 @@ public class CreateGameOperation implements Operation {
     private static final List<String> allowedMinutes = List.of("3", "5", "10", "15");
     private final GameRepository games;
     private final IdGenerator idGenerator;
-    private final Clock clock;
-    private final EventPublisher events;
+    private final GameEvents events;
 
-    public CreateGameOperation(GameRepository games, IdGenerator idGenerator, Clock clock, EventPublisher events) {
+    public CreateGameOperation(GameRepository games, IdGenerator idGenerator, GameEvents events) {
         this.games = games;
         this.idGenerator = idGenerator;
-        this.clock = clock;
         this.events = events;
     }
 
@@ -38,7 +34,7 @@ public class CreateGameOperation implements Operation {
         if (gameClock.isEmpty()) return Output.badRequest(invalidTimeReason);
         Game game = Game.waiting(idGenerator.generate(), player.get(), gameClock.get());
         String json = games.save(game);
-        events.publish(new GameCreated(game.id(), game.whitePlayerId(), clock.now()));
+        events.gameCreated(game);
         return Output.created(json);
     }
 

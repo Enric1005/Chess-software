@@ -8,12 +8,11 @@ import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.events.GameEnded;
 import software.ulpgc.chess.architecture.operations.MoveOperation;
 import software.ulpgc.chess.architecture.operations.ResignOperation;
-import software.ulpgc.chess.architecture.operations.RetrieveGameOperation;
 import software.ulpgc.chess.architecture.operations.support.GameEvents;
+import software.ulpgc.chess.architecture.operations.RetrieveGameOperation;
 import software.ulpgc.chess.architecture.operations.support.GameRepository;
 import software.ulpgc.chess.architecture.operations.support.PlayerHeader;
 import software.ulpgc.chess.architecture.ports.Operation;
-import software.ulpgc.chess.infrastructure.adapters.FenPositionSerializer;
 import software.ulpgc.chess.infrastructure.adapters.JsonMoveDeserializer;
 
 import java.time.Instant;
@@ -26,7 +25,7 @@ class ResignOperationTest {
     private final GameRepository games = GameJson.repository(new InMemoryGameStore());
     private final RecordingEventPublisher events = new RecordingEventPublisher();
     private final RecordingMatchArchive archive = new RecordingMatchArchive();
-    private final GameEvents gameEvents = new GameEvents(events, archive, () -> now, new FenPositionSerializer());
+    private final GameEvents gameEvents = TestGameEvents.recordingInto(events, archive, () -> now);
     private final Operation resign = new ResignOperation(games, gameEvents);
 
     @BeforeEach
