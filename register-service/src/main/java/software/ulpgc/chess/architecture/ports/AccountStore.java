@@ -5,6 +5,8 @@ import software.ulpgc.chess.architecture.model.Account;
 import java.util.Optional;
 
 public interface AccountStore {
+    Optional<Account> find(String id);
+
     Optional<Account> findByUsername(String username);
 
     Optional<Account> findByEmail(String email);

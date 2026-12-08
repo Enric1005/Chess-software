@@ -20,6 +20,7 @@ public class MySqlAccountStore implements AccountStore {
                 username VARCHAR(20) NOT NULL UNIQUE,
                 password_hash VARCHAR(255) NOT NULL,
                 role VARCHAR(16) NOT NULL)""";
+    private static final String selectById = "SELECT * FROM accounts WHERE account_id = ?";
     private static final String selectByUsername = "SELECT * FROM accounts WHERE username = ?";
     private static final String selectByEmail = "SELECT * FROM accounts WHERE email = ?";
     private static final String insert = """
@@ -36,6 +37,11 @@ public class MySqlAccountStore implements AccountStore {
     public MySqlAccountStore createTableIfMissing() {
         database.run(connection -> connection.prepareStatement(createTable).execute());
         return this;
+    }
+
+    @Override
+    public Optional<Account> find(String id) {
+        return database.run(connection -> accountFrom(connection, selectById, id));
     }
 
     @Override

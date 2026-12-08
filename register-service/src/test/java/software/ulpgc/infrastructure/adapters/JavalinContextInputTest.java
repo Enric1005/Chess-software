@@ -22,7 +22,7 @@ class JavalinContextInputTest {
     void startServer() {
         server = Javalin.create(config -> config.routes.post("/accounts/{id}", context -> {
             Operation.Input input = new JavalinContextInput(context);
-            context.result(input.pathParam("id") + "|" + input.body() + "|" + input.queryParam("username").orElse("none"));
+            context.result(input.pathParam("id") + "|" + input.body() + "|" + input.header("X-Account-Id").orElse("none"));
         })).start(0);
     }
 
@@ -32,18 +32,21 @@ class JavalinContextInputTest {
     }
 
     @Test
-    void readsPathParameterBodyAndQueryParameter() throws Exception {
-        assertThat(post("/accounts/abc?username=ana", "{}")).isEqualTo("abc|{}|ana");
+    void readsPathParameterBodyAndHeader() throws Exception {
+        assertThat(post(requestWith("{}").header("X-Account-Id", "account-1"))).isEqualTo("abc|{}|account-1");
     }
 
     @Test
-    void aMissingQueryParameterIsEmpty() throws Exception {
-        assertThat(post("/accounts/abc", "")).isEqualTo("abc||none");
+    void aMissingHeaderIsEmpty() throws Exception {
+        assertThat(post(requestWith(""))).isEqualTo("abc||none");
     }
 
-    private String post(String path, String body) throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + server.port() + path))
-                .POST(HttpRequest.BodyPublishers.ofString(body)).build();
-        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString()).body();
+    private HttpRequest.Builder requestWith(String body) {
+        return HttpRequest.newBuilder(URI.create("http://localhost:" + server.port() + "/accounts/abc"))
+                .POST(HttpRequest.BodyPublishers.ofString(body));
+    }
+
+    private String post(HttpRequest.Builder request) throws IOException, InterruptedException {
+        return HttpClient.newHttpClient().send(request.build(), HttpResponse.BodyHandlers.ofString()).body();
     }
 }

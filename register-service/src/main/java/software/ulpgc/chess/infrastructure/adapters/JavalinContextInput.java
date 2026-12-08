@@ -23,7 +23,7 @@ public class JavalinContextInput implements Operation.Input {
     }
 
     @Override
-    public Optional<String> queryParam(String name) {
-        return Optional.ofNullable(context.queryParam(name));
+    public Optional<String> header(String name) {
+        return Optional.ofNullable(context.header(name));
     }
 }

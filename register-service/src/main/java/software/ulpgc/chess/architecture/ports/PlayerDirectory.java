@@ -6,4 +6,6 @@ public interface PlayerDirectory {
     UsernameStatus statusOf(String username);
 
     boolean create(String username, String accountId);
+
+    boolean unlink(String username);
 }

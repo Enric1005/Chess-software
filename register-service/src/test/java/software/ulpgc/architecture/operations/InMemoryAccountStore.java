@@ -11,6 +11,11 @@ public class InMemoryAccountStore implements AccountStore {
     private final Map<String, Account> accounts = new LinkedHashMap<>();
 
     @Override
+    public Optional<Account> find(String id) {
+        return Optional.ofNullable(accounts.get(id));
+    }
+
+    @Override
     public Optional<Account> findByUsername(String username) {
         for (Account account : accounts.values()) {
             if (account.username().equalsIgnoreCase(username)) return Optional.of(account);

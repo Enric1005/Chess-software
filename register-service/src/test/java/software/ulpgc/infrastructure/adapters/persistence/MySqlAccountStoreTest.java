@@ -30,15 +30,17 @@ class MySqlAccountStoreTest {
     }
 
     @Test
-    void addsAnAccountAndFindsItByUsernameAndEmail() {
+    void addsAnAccountAndFindsItByIdUsernameAndEmail() {
         assertThat(store.add(account)).isTrue();
 
+        assertThat(store.find(account.id())).contains(account);
         assertThat(store.findByUsername(username)).contains(account);
         assertThat(store.findByEmail(email)).contains(account);
     }
 
     @Test
     void anUnknownAccountIsEmpty() {
+        assertThat(store.find(account.id())).isEmpty();
         assertThat(store.findByUsername(username)).isEmpty();
         assertThat(store.findByEmail(email)).isEmpty();
     }

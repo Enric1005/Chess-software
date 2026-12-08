@@ -43,6 +43,16 @@ class AccountRegistryTest {
         assertThat(store.findByUsername("ana")).contains(player);
     }
 
+    @Test
+    void removesAnAccountOnlyAfterUnlinkingItsPlayer() {
+        store.add(player);
+
+        assertThat(registryWith(UsernameStatus.UNKNOWN, false).remove(player)).isFalse();
+        assertThat(store.find("account-1")).contains(player);
+        assertThat(registryWith(UsernameStatus.TAKEN, true).remove(player)).isTrue();
+        assertThat(store.find("account-1")).isEmpty();
+    }
+
     private AccountRegistry registryWith(UsernameStatus status, boolean creates) {
         return new AccountRegistry(store, new FakePlayerDirectory(status, creates));
     }

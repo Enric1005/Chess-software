@@ -7,6 +7,8 @@ import software.ulpgc.chess.architecture.model.UsernameStatus;
 import software.ulpgc.chess.architecture.ports.AccountStore;
 import software.ulpgc.chess.architecture.ports.PlayerDirectory;
 
+import java.util.Optional;
+
 public class AccountRegistry {
     private final AccountStore store;
     private final PlayerDirectory players;
@@ -14,6 +16,10 @@ public class AccountRegistry {
     public AccountRegistry(AccountStore store, PlayerDirectory players) {
         this.store = store;
         this.players = players;
+    }
+
+    public Optional<Account> find(String id) {
+        return store.find(id);
     }
 
     public boolean isEmailTaken(Registration registration) {
@@ -30,5 +36,11 @@ public class AccountRegistry {
         if (account.role() == Role.SPECTATOR || players.create(account.username(), account.id())) return true;
         store.remove(account.id());
         return false;
+    }
+
+    public boolean remove(Account account) {
+        if (account.role() == Role.PLAYER && !players.unlink(account.username())) return false;
+        store.remove(account.id());
+        return true;
     }
 }

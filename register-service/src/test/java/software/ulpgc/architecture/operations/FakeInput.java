@@ -5,22 +5,18 @@ import software.ulpgc.chess.architecture.ports.Operation;
 import java.util.Map;
 import java.util.Optional;
 
-public record FakeInput(String body, Map<String, String> pathParams, Map<String, String> queryParams) implements Operation.Input {
+public record FakeInput(String body, Map<String, String> pathParams, Map<String, String> headers) implements Operation.Input {
 
     public static FakeInput empty() {
         return new FakeInput("", Map.of(), Map.of());
-    }
-
-    public static FakeInput withBody(String body) {
-        return new FakeInput(body, Map.of(), Map.of());
     }
 
     public static FakeInput withPathParam(String name, String value) {
         return new FakeInput("", Map.of(name, value), Map.of());
     }
 
-    public static FakeInput withQueryParam(String name, String value) {
-        return new FakeInput("", Map.of(), Map.of(name, value));
+    public FakeInput andHeader(String name, String value) {
+        return new FakeInput(body, pathParams, Map.of(name, value));
     }
 
     @Override
@@ -29,7 +25,7 @@ public record FakeInput(String body, Map<String, String> pathParams, Map<String,
     }
 
     @Override
-    public Optional<String> queryParam(String name) {
-        return Optional.ofNullable(queryParams.get(name));
+    public Optional<String> header(String name) {
+        return Optional.ofNullable(headers.get(name));
     }
 }

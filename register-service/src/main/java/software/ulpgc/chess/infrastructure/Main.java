@@ -5,12 +5,15 @@ import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.domain.RegistrationValidator;
 import software.ulpgc.chess.architecture.operations.CreateAccountOperation;
+import software.ulpgc.chess.architecture.operations.DeleteAccountOperation;
 import software.ulpgc.chess.architecture.operations.HealthOperation;
+import software.ulpgc.chess.architecture.operations.VerifyCredentialsOperation;
 import software.ulpgc.chess.architecture.operations.support.AccountEvents;
 import software.ulpgc.chess.architecture.operations.support.AccountRegistry;
 import software.ulpgc.chess.architecture.ports.AccountSerializer;
 import software.ulpgc.chess.architecture.ports.AccountStore;
 import software.ulpgc.chess.architecture.ports.Clock;
+import software.ulpgc.chess.architecture.ports.CredentialsDeserializer;
 import software.ulpgc.chess.architecture.ports.IdGenerator;
 import software.ulpgc.chess.architecture.ports.Operation;
 import software.ulpgc.chess.architecture.ports.PasswordHasher;
@@ -19,6 +22,7 @@ import software.ulpgc.chess.architecture.ports.RegistrationDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.HttpPlayerDirectory;
 import software.ulpgc.chess.infrastructure.adapters.JavalinContextInput;
 import software.ulpgc.chess.infrastructure.adapters.JsonAccountSerializer;
+import software.ulpgc.chess.infrastructure.adapters.JsonCredentialsDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.JsonRegistrationDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.JsonlEventPublisher;
 import software.ulpgc.chess.infrastructure.adapters.Pbkdf2PasswordHasher;
@@ -46,12 +50,16 @@ public class Main {
         AccountRegistry accounts = new AccountRegistry(store, players);
         AccountEvents events = new AccountEvents(new JsonlEventPublisher(settings.datalakePath(), serviceName, clock), clock);
         RegistrationValidator validator = new RegistrationValidator(clock);
-        RegistrationDeserializer deserializer = new JsonRegistrationDeserializer();
+        RegistrationDeserializer registrationDeserializer = new JsonRegistrationDeserializer();
+        CredentialsDeserializer credentialsDeserializer = new JsonCredentialsDeserializer();
         AccountSerializer serializer = new JsonAccountSerializer();
 
         config.routes.get("/health", context -> execute(context, new HealthOperation()));
         config.routes.post("/accounts", context -> execute(context,
-                new CreateAccountOperation(deserializer, validator, accounts, hasher, idGenerator, events, serializer)));
+                new CreateAccountOperation(registrationDeserializer, validator, accounts, hasher, idGenerator, events, serializer)));
+        config.routes.delete("/accounts/{id}", context -> execute(context, new DeleteAccountOperation(accounts, events)));
+        config.routes.post("/credentials", context -> execute(context,
+                new VerifyCredentialsOperation(credentialsDeserializer, store, hasher, serializer)));
     }
 
     private static MySqlDatabase databaseFor(Settings settings) {
