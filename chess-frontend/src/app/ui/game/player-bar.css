@@ -1,0 +1,17 @@
+.player {
+  display: flex;
+  justify-content: space-between;
+  width: min(100%, 28rem);
+  padding: 0.4rem 0.6rem;
+  border-radius: 4px;
+  background: #eee;
+}
+
+.player.turn {
+  background: #c8e6c9;
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: bold;
+}

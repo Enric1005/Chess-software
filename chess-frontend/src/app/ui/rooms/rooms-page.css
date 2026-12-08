@@ -1,0 +1,27 @@
+:host {
+  display: grid;
+  gap: 1.5rem;
+}
+
+section {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.room {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.failure {
+  color: #b00020;
+}
+
+.empty {
+  color: #666;
+}

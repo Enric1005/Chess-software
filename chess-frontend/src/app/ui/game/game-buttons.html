@@ -1,0 +1,5 @@
+<div class="actions">
+  @for (button of visibleButtons(); track button.action) {
+    <button type="button" (click)="pressed.emit(button.action)">{{ button.label }}</button>
+  }
+</div>

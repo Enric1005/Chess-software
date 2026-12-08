@@ -1,0 +1,17 @@
+:host {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.status {
+  font-weight: bold;
+  margin: 0;
+}
+
+.failure {
+  color: #b00020;
+}
+
+.spectator {
+  color: #666;
+}

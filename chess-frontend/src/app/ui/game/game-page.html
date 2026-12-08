@@ -1,0 +1,37 @@
+<a routerLink="/">← Volver a las salas</a>
+
+@if (loadFailure(); as failure) {
+  <p class="failure">{{ failure }}</p>
+}
+
+@if (game(); as game) {
+  <p class="status">{{ status(game) }}</p>
+
+  <app-player-bar [game]="game" [color]="rivalColor()" [millisSinceRead]="millisSinceRead()" />
+
+  <app-chess-board
+    [fen]="game.fen"
+    [orientation]="orientation()"
+    [playerColor]="game.status === 'IN_PROGRESS' ? myColor() : null"
+    [lastMove]="lastMove()"
+    (moveRequested)="requestMove(game, $event)"
+  />
+
+  <app-player-bar [game]="game" [color]="orientation()" [millisSinceRead]="millisSinceRead()" />
+
+  @if (pendingPromotion(); as request) {
+    <app-promotion-picker (chosen)="promote(request, $event)" (cancelled)="pendingPromotion.set(null)" />
+  }
+
+  @if (actionFailure(); as failure) {
+    <p class="failure">{{ failure }}</p>
+  }
+
+  @if (myColor(); as player) {
+    <app-game-buttons [game]="game" [player]="player" [millisSinceRead]="millisSinceRead()" (pressed)="press($event)" />
+  } @else {
+    <p class="spectator">Estás viendo esta partida como espectador.</p>
+  }
+} @else if (loadFailure() === null) {
+  <p>Cargando partida…</p>
+}

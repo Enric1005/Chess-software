@@ -1,0 +1,37 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable, throwError } from 'rxjs';
+import { Game, Move } from '../domain/game';
+import { gameService } from '../ports/game-service';
+
+export const unknownPlayerReason = 'Escribe tu nombre de jugador en la pantalla de salas para poder jugar.';
+
+@Injectable({ providedIn: 'root' })
+export class GameActions {
+  private readonly games = inject(gameService);
+
+  join(gameId: string, playerId: string): Observable<Game> {
+    return this.asPlayer(playerId, (player) => this.games.join(gameId, player));
+  }
+
+  move(gameId: string, playerId: string, move: Move): Observable<Game> {
+    return this.asPlayer(playerId, (player) => this.games.move(gameId, player, move));
+  }
+
+  resign(gameId: string, playerId: string): Observable<Game> {
+    return this.asPlayer(playerId, (player) => this.games.resign(gameId, player));
+  }
+
+  closeRoom(gameId: string, playerId: string): Observable<Game> {
+    return this.asPlayer(playerId, (player) => this.games.closeRoom(gameId, player));
+  }
+
+  claimTimeout(gameId: string, playerId: string): Observable<Game> {
+    return this.asPlayer(playerId, (player) => this.games.claimTimeout(gameId, player));
+  }
+
+  private asPlayer(playerId: string, action: (player: string) => Observable<Game>): Observable<Game> {
+    const player = playerId.trim();
+    if (player.length === 0) return throwError(() => new Error(unknownPlayerReason));
+    return action(player);
+  }
+}

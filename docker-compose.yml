@@ -34,6 +34,9 @@ services:
       mysql:
         condition: service_healthy
 
+  chess-frontend:
+    build: ./chess-frontend
+
   nginx:
     image: nginx:stable
     ports:

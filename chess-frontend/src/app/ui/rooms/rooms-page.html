@@ -1,0 +1,47 @@
+<section class="player">
+  <label for="player-id">Tu nombre de jugador</label>
+  <input
+    id="player-id"
+    type="text"
+    placeholder="Por ejemplo, ana"
+    [ngModel]="identity.playerId()"
+    (ngModelChange)="identity.change($event)"
+  />
+</section>
+
+<section class="create">
+  <h2>Crear sala</h2>
+  <label for="time-control">Tiempo por jugador</label>
+  <select id="time-control" [ngModel]="timeControl()" (ngModelChange)="timeControl.set($event)">
+    @for (option of timeControls; track option) {
+      <option [value]="option">{{ timeLimitText(limitSecondsOf(option)) }}</option>
+    }
+  </select>
+  <button type="button" (click)="create()">Crear sala</button>
+</section>
+
+@if (failure(); as failure) {
+  <p class="failure">{{ failure }}</p>
+}
+
+<section class="rooms">
+  <h2>Salas abiertas</h2>
+  @if (openRooms().failure; as failure) {
+    <p class="failure">{{ failure }}</p>
+  }
+  @for (room of openRooms().rooms; track room.id) {
+    <article class="room">
+      <span class="creator">{{ room.whitePlayerId }}</span>
+      <span class="time">{{ timeLimitText(room.clock.limitSeconds) }}</span>
+      @if (isMine(room)) {
+        <button type="button" (click)="open(room)">Entrar</button>
+      } @else {
+        <button type="button" (click)="join(room)">Unirse</button>
+      }
+    </article>
+  } @empty {
+    @if (openRooms().failure === null) {
+      <p class="empty">No hay salas abiertas. Crea una y espera a tu rival.</p>
+    }
+  }
+</section>

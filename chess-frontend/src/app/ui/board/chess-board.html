@@ -1,0 +1,17 @@
+<div class="board" role="grid" aria-label="Tablero">
+  @for (square of squares(); track square.name) {
+    <button
+      type="button"
+      class="square"
+      [class.dark]="square.dark"
+      [class.selected]="selected() === square.name"
+      [class.last-move]="isHighlighted(square)"
+      [attr.aria-label]="square.name"
+      (click)="choose(square)"
+    >
+      @if (square.piece; as piece) {
+        <span class="piece" [class.black]="piece.color === 'black'">{{ symbolOf(piece) }}</span>
+      }
+    </button>
+  }
+</div>

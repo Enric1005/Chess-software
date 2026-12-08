@@ -1,0 +1,7 @@
+<div class="promotion">
+  <span>¿En qué quieres coronar?</span>
+  @for (piece of pieces; track piece) {
+    <button type="button" (click)="chosen.emit(piece)">{{ names[piece] }}</button>
+  }
+  <button type="button" (click)="cancelled.emit()">Cancelar</button>
+</div>
