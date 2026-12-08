@@ -13,14 +13,14 @@ final class GameRows {
     private GameRows() {
     }
 
-    static PreparedStatement bind(PreparedStatement statement, Game game, String json) throws SQLException {
-        statement.setString(1, game.whitePlayerId());
-        statement.setString(2, game.blackPlayerId().orElse(null));
-        statement.setString(3, game.status().name());
-        statement.setString(4, json);
-        statement.setInt(5, game.version());
-        statement.setString(6, game.id());
-        return statement;
+    static Object[] valuesOf(Game game, String json) {
+        return new Object[]{
+                game.whitePlayerId(),
+                game.blackPlayerId().orElse(null),
+                game.status().name(),
+                json,
+                game.version(),
+                game.id()};
     }
 
     static List<String> dataOf(PreparedStatement statement) throws SQLException {

@@ -19,6 +19,7 @@ public interface Operation {
         private static final int badRequest = 400;
         private static final int notFound = 404;
         private static final int conflict = 409;
+        private static final int unavailable = 503;
 
         public static Output ok(String body) {
             return new Output(ok, body);
@@ -38,6 +39,10 @@ public interface Operation {
 
         public static Output conflict(String reason) {
             return new Output(conflict, reason);
+        }
+
+        public static Output unavailable(String reason) {
+            return new Output(unavailable, reason);
         }
 
         public boolean isSuccessful() {

@@ -44,18 +44,16 @@ public class MySqlPlayerStore implements PlayerStore {
 
     @Override
     public boolean add(Player player) {
-        return database.run(connection -> write(connection, insert, player)) > 0;
+        return database.run(connection -> statement(connection, insert, valuesOf(player)).executeUpdate()) > 0;
     }
 
     @Override
     public void update(Player player) {
-        database.run(connection -> write(connection, update, player));
+        database.run(connection -> statement(connection, update, valuesOf(player)).executeUpdate());
     }
 
     private Optional<Player> playerFrom(Connection connection, String sql, String value) throws SQLException {
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, value);
-        ResultSet rows = statement.executeQuery();
+        ResultSet rows = statement(connection, sql, value).executeQuery();
         if (!rows.next()) return Optional.empty();
         return Optional.of(playerIn(rows));
     }
@@ -68,12 +66,15 @@ public class MySqlPlayerStore implements PlayerStore {
                 row.getBoolean("guest"));
     }
 
-    private int write(Connection connection, String sql, Player player) throws SQLException {
+    private Object[] valuesOf(Player player) {
+        return new Object[]{player.username(), player.accountId().orElse(null), player.guest(), player.id()};
+    }
+
+    private PreparedStatement statement(Connection connection, String sql, Object... values) throws SQLException {
         PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, player.username());
-        statement.setString(2, player.accountId().orElse(null));
-        statement.setBoolean(3, player.guest());
-        statement.setString(4, player.id());
-        return statement.executeUpdate();
+        for (int index = 0; index < values.length; index++) {
+            statement.setObject(index + 1, values[index]);
+        }
+        return statement;
     }
 }

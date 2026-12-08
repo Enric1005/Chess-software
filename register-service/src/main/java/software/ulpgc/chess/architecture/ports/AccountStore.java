@@ -10,4 +10,6 @@ public interface AccountStore {
     Optional<Account> findByEmail(String email);
 
     boolean add(Account account);
+
+    void remove(String id);
 }

@@ -53,6 +53,7 @@ services:
     environment:
       JAVA_TOOL_OPTIONS: -Xmx128m
       DATALAKE_PATH: /datalake
+      PLAYER_SERVICE_URL: http://nginx/internal/player-service
       MYSQL_URL: jdbc:mysql://mysql:3306/register
       MYSQL_USER: ${MYSQL_USER:-chess}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}

@@ -3,13 +3,32 @@ package software.ulpgc.chess.infrastructure;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import software.ulpgc.chess.architecture.domain.RegistrationValidator;
+import software.ulpgc.chess.architecture.operations.CreateAccountOperation;
 import software.ulpgc.chess.architecture.operations.HealthOperation;
+import software.ulpgc.chess.architecture.operations.support.AccountEvents;
+import software.ulpgc.chess.architecture.operations.support.AccountRegistry;
+import software.ulpgc.chess.architecture.ports.AccountSerializer;
+import software.ulpgc.chess.architecture.ports.AccountStore;
+import software.ulpgc.chess.architecture.ports.Clock;
+import software.ulpgc.chess.architecture.ports.IdGenerator;
 import software.ulpgc.chess.architecture.ports.Operation;
+import software.ulpgc.chess.architecture.ports.PasswordHasher;
+import software.ulpgc.chess.architecture.ports.PlayerDirectory;
+import software.ulpgc.chess.architecture.ports.RegistrationDeserializer;
+import software.ulpgc.chess.infrastructure.adapters.HttpPlayerDirectory;
 import software.ulpgc.chess.infrastructure.adapters.JavalinContextInput;
+import software.ulpgc.chess.infrastructure.adapters.JsonAccountSerializer;
+import software.ulpgc.chess.infrastructure.adapters.JsonRegistrationDeserializer;
+import software.ulpgc.chess.infrastructure.adapters.JsonlEventPublisher;
+import software.ulpgc.chess.infrastructure.adapters.Pbkdf2PasswordHasher;
+import software.ulpgc.chess.infrastructure.adapters.SystemClock;
+import software.ulpgc.chess.infrastructure.adapters.UuidIdGenerator;
 import software.ulpgc.chess.infrastructure.adapters.persistence.MySqlAccountStore;
 import software.ulpgc.chess.infrastructure.adapters.persistence.MySqlDatabase;
 
 public class Main {
+    private static final String serviceName = "register";
     private static final String jsonContentType = "application/json";
     private static final String textContentType = "text/plain; charset=utf-8";
 
@@ -19,9 +38,20 @@ public class Main {
     }
 
     private static void init(JavalinConfig config, Settings settings) {
-        new MySqlAccountStore(databaseFor(settings)).createTableIfMissing();
+        Clock clock = new SystemClock();
+        IdGenerator idGenerator = new UuidIdGenerator();
+        PasswordHasher hasher = new Pbkdf2PasswordHasher();
+        AccountStore store = new MySqlAccountStore(databaseFor(settings)).createTableIfMissing();
+        PlayerDirectory players = new HttpPlayerDirectory(settings.playerServiceUrl());
+        AccountRegistry accounts = new AccountRegistry(store, players);
+        AccountEvents events = new AccountEvents(new JsonlEventPublisher(settings.datalakePath(), serviceName, clock), clock);
+        RegistrationValidator validator = new RegistrationValidator(clock);
+        RegistrationDeserializer deserializer = new JsonRegistrationDeserializer();
+        AccountSerializer serializer = new JsonAccountSerializer();
 
         config.routes.get("/health", context -> execute(context, new HealthOperation()));
+        config.routes.post("/accounts", context -> execute(context,
+                new CreateAccountOperation(deserializer, validator, accounts, hasher, idGenerator, events, serializer)));
     }
 
     private static MySqlDatabase databaseFor(Settings settings) {

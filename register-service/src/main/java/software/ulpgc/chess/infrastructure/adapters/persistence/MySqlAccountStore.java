@@ -1,15 +1,12 @@
 package software.ulpgc.chess.infrastructure.adapters.persistence;
 
 import software.ulpgc.chess.architecture.model.Account;
-import software.ulpgc.chess.architecture.model.PersonalData;
-import software.ulpgc.chess.architecture.model.Role;
 import software.ulpgc.chess.architecture.ports.AccountStore;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.util.Optional;
 
 public class MySqlAccountStore implements AccountStore {
@@ -28,6 +25,7 @@ public class MySqlAccountStore implements AccountStore {
     private static final String insert = """
             INSERT IGNORE INTO accounts (account_id, first_name, last_name, birth_date, email, username, password_hash, role)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)""";
+    private static final String delete = "DELETE FROM accounts WHERE account_id = ?";
 
     private final MySqlDatabase database;
 
@@ -52,44 +50,25 @@ public class MySqlAccountStore implements AccountStore {
 
     @Override
     public boolean add(Account account) {
-        return database.run(connection -> insert(connection, account)) > 0;
+        return database.run(connection -> statement(connection, insert, AccountRows.valuesOf(account)).executeUpdate()) > 0;
+    }
+
+    @Override
+    public void remove(String id) {
+        database.run(connection -> statement(connection, delete, id).executeUpdate());
     }
 
     private Optional<Account> accountFrom(Connection connection, String sql, String value) throws SQLException {
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, value);
-        ResultSet rows = statement.executeQuery();
+        ResultSet rows = statement(connection, sql, value).executeQuery();
         if (!rows.next()) return Optional.empty();
-        return Optional.of(accountIn(rows));
+        return Optional.of(AccountRows.read(rows));
     }
 
-    private Account accountIn(ResultSet row) throws SQLException {
-        return new Account(
-                row.getString("account_id"),
-                personalDataIn(row),
-                row.getString("username"),
-                row.getString("password_hash"),
-                Role.valueOf(row.getString("role")));
-    }
-
-    private PersonalData personalDataIn(ResultSet row) throws SQLException {
-        return new PersonalData(
-                row.getString("first_name"),
-                row.getString("last_name"),
-                row.getObject("birth_date", LocalDate.class),
-                row.getString("email"));
-    }
-
-    private int insert(Connection connection, Account account) throws SQLException {
-        PreparedStatement statement = connection.prepareStatement(insert);
-        statement.setString(1, account.id());
-        statement.setString(2, account.personalData().firstName());
-        statement.setString(3, account.personalData().lastName());
-        statement.setObject(4, account.personalData().birthDate());
-        statement.setString(5, account.personalData().email());
-        statement.setString(6, account.username());
-        statement.setString(7, account.passwordHash());
-        statement.setString(8, account.role().name());
-        return statement.executeUpdate();
+    private PreparedStatement statement(Connection connection, String sql, Object... values) throws SQLException {
+        PreparedStatement statement = connection.prepareStatement(sql);
+        for (int index = 0; index < values.length; index++) {
+            statement.setObject(index + 1, values[index]);
+        }
+        return statement;
     }
 }

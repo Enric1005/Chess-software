@@ -57,6 +57,16 @@ class MySqlAccountStoreTest {
         assertThat(store.add(accountWith("Other_" + suffix, email.toUpperCase()))).isFalse();
     }
 
+    @Test
+    void aRemovedAccountFreesItsUsernameAndEmail() {
+        store.add(account);
+
+        store.remove(account.id());
+
+        assertThat(store.findByUsername(username)).isEmpty();
+        assertThat(store.add(accountWith(username, email))).isTrue();
+    }
+
     private static Account accountWith(String username, String email) {
         PersonalData personalData = new PersonalData("Ana", "Pérez", LocalDate.of(2005, 3, 27), email);
         return new Account(UUID.randomUUID().toString(), personalData, username, "hash", Role.PLAYER);

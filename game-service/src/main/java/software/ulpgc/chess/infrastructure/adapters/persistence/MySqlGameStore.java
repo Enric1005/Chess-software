@@ -29,10 +29,9 @@ public class MySqlGameStore implements GameStore {
             INSERT IGNORE INTO games (white_player_id, black_player_id, status, data, version, id)
             VALUES (?, ?, ?, ?, ?, ?)""";
     private static final String update = """
-            UPDATE games SET white_player_id = ?, black_player_id = ?, status = ?, data = ?, version = ?
-            WHERE id = ? AND version = ?""";
+            UPDATE games SET white_player_id = ?, black_player_id = ?, status = ?, data = ?, version = version + 1
+            WHERE version + 1 = ? AND id = ?""";
     private static final int firstVersion = 0;
-    private static final int previousVersionParameter = 7;
 
     private final MySqlDatabase database;
 
@@ -69,15 +68,15 @@ public class MySqlGameStore implements GameStore {
     }
 
     private int write(Connection connection, Game game, String json) throws SQLException {
-        if (game.version() == firstVersion) return GameRows.bind(connection.prepareStatement(insert), game, json).executeUpdate();
-        PreparedStatement statement = GameRows.bind(connection.prepareStatement(update), game, json);
-        statement.setInt(previousVersionParameter, game.version() - 1);
-        return statement.executeUpdate();
+        String sql = game.version() == firstVersion ? insert : update;
+        return statement(connection, sql, GameRows.valuesOf(game, json)).executeUpdate();
     }
 
-    private PreparedStatement statement(Connection connection, String sql, String value) throws SQLException {
+    private PreparedStatement statement(Connection connection, String sql, Object... values) throws SQLException {
         PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, value);
+        for (int index = 0; index < values.length; index++) {
+            statement.setObject(index + 1, values[index]);
+        }
         return statement;
     }
 }
