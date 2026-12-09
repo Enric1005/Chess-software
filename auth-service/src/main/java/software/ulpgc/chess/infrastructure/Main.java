@@ -8,6 +8,7 @@ import software.ulpgc.chess.architecture.operations.HealthOperation;
 import software.ulpgc.chess.architecture.operations.LoginOperation;
 import software.ulpgc.chess.architecture.operations.LogoutOperation;
 import software.ulpgc.chess.architecture.operations.RetrieveSessionOperation;
+import software.ulpgc.chess.architecture.operations.VerifySessionOperation;
 import software.ulpgc.chess.architecture.operations.support.SessionStarter;
 import software.ulpgc.chess.architecture.ports.Clock;
 import software.ulpgc.chess.architecture.ports.CredentialVerifier;
@@ -56,6 +57,7 @@ public class Main {
                 new LoginOperation(deserializer, verifier, players, tokenGenerator, clock, sessions, serializer)));
         config.routes.post("/guests", context -> execute(context, new GuestLoginOperation(players, tokenGenerator, sessions, serializer)));
         config.routes.get("/sessions/{token}", context -> execute(context, new RetrieveSessionOperation(store, clock, serializer)));
+        config.routes.get("/verify", context -> execute(context, new VerifySessionOperation(store, clock)));
         config.routes.delete("/sessions/{token}", context -> execute(context, new LogoutOperation(store, publisher, clock)));
     }
 
@@ -66,6 +68,7 @@ public class Main {
     private static void execute(Context context, Operation operation) {
         Operation.Output output = operation.execute(new JavalinContextInput(context));
         context.status(output.status());
+        output.headers().forEach(context::header);
         context.contentType(output.isSuccessful() ? jsonContentType : textContentType);
         context.result(output.body());
     }

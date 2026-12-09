@@ -31,10 +31,19 @@ class JavalinContextInputTest {
         HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + server.port() + "/sessions/abc"))
                 .POST(HttpRequest.BodyPublishers.ofString("{}")).build();
 
-        assertThat(HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString()).body()).isEqualTo("{}|abc");
+        assertThat(HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString()).body()).isEqualTo("{}|abc|none");
+    }
+
+    @Test
+    void readsAHeader() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + server.port() + "/sessions/abc"))
+                .header("Authorization", "Bearer abc")
+                .POST(HttpRequest.BodyPublishers.ofString("")).build();
+
+        assertThat(HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString()).body()).isEqualTo("|abc|Bearer abc");
     }
 
     private static String bodyAndToken(JavalinContextInput input) {
-        return input.body() + "|" + input.pathParam("token");
+        return input.body() + "|" + input.pathParam("token") + "|" + input.header("Authorization").orElse("none");
     }
 }
