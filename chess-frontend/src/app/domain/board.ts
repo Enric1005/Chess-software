@@ -13,6 +13,8 @@ export interface BoardSquare {
   readonly dark: boolean;
 }
 
+export const initialFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
 export const files = 'abcdefgh';
 export const ranksFromTop = '87654321';
 

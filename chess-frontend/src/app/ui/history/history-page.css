@@ -1,0 +1,46 @@
+:host {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.match {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ccc;
+  border-left-width: 4px;
+  border-radius: 4px;
+}
+
+.match.won {
+  border-left-color: #2e7d32;
+}
+
+.match.lost {
+  border-left-color: #b00020;
+}
+
+.match.drawn {
+  border-left-color: #888;
+}
+
+.result {
+  font-weight: bold;
+  margin: 0;
+}
+
+.details {
+  color: #666;
+  margin: 0;
+}
+
+.failure {
+  color: #b00020;
+}
+
+.empty,
+.hint {
+  color: #666;
+}

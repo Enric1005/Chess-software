@@ -1,0 +1,24 @@
+<h2>Mis partidas</h2>
+
+@if (!canPlay()) {
+  <p class="hint">Como espectador no juegas partidas, así que no tienes historial.</p>
+} @else if (list(); as list) {
+  @if (list.failure; as failure) {
+    <p class="failure">{{ failure }}</p>
+  }
+  @for (match of list.matches; track match.gameId) {
+    <article class="match" [class]="outcome(match)">
+      <div>
+        <p class="result">{{ result(match) }}</p>
+        <p class="details">{{ details(match) }}</p>
+      </div>
+      <a [routerLink]="['/history', match.gameId]">Ver</a>
+    </article>
+  } @empty {
+    @if (list.failure === null) {
+      <p class="empty">Todavía no has terminado ninguna partida.</p>
+    }
+  }
+} @else {
+  <p>Cargando partidas…</p>
+}

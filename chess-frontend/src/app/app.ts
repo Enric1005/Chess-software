@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
-import { hasAccount } from './domain/session';
+import { canPlay, hasAccount } from './domain/session';
 import { CurrentSession } from './session/current-session';
 import { signInPath } from './session/require-session';
 import { EndSession } from './use-cases/end-session';
@@ -17,6 +17,7 @@ export class App {
 
   protected readonly session = inject(CurrentSession).session;
   protected readonly hasAccount = hasAccount;
+  protected readonly canPlay = canPlay;
 
   protected signOut(): void {
     this.endSession.signOut().subscribe(() => this.router.navigateByUrl(signInPath));

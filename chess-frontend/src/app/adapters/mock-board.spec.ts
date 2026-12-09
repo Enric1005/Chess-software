@@ -1,5 +1,5 @@
 import { pieceAt } from '../domain/board';
-import { initialFen } from '../testing/games';
+import { initialFen } from '../domain/board';
 import { afterMove } from './mock-board';
 
 describe('mock board', () => {

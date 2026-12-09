@@ -1,6 +1,5 @@
+import { initialFen } from '../domain/board';
 import { Game } from '../domain/game';
-
-export const initialFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 export function gameWith(changes: Partial<Game>): Game {
   return {

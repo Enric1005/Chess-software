@@ -1,0 +1,22 @@
+<a routerLink="/history">← Volver a mis partidas</a>
+
+@if (failure(); as failure) {
+  <p class="failure">{{ failure }}</p>
+}
+
+@if (match(); as match) {
+  <p class="status">{{ result(match) }}</p>
+
+  <app-chess-board [fen]="positions()[index()]" [orientation]="orientation()" [lastMove]="lastMove()" />
+
+  <p class="position">{{ position(match) }}</p>
+
+  <div class="steps">
+    <button type="button" (click)="goTo(0)" [disabled]="index() === 0">⏮ Inicio</button>
+    <button type="button" (click)="goTo(index() - 1)" [disabled]="index() === 0">◀ Anterior</button>
+    <button type="button" (click)="goTo(index() + 1)" [disabled]="index() === lastIndex()">Siguiente ▶</button>
+    <button type="button" (click)="goTo(lastIndex())" [disabled]="index() === lastIndex()">Final ⏭</button>
+  </div>
+} @else if (failure() === null) {
+  <p>Cargando partida…</p>
+}

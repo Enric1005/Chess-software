@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { Game, GameClock, GameStatus, ListedStatus, Move, TimeControl, limitSecondsOf } from '../domain/game';
+import { initialFen } from '../domain/board';
 import { GameService } from '../ports/game-service';
 import { afterMove } from './mock-board';
 
 export const mockMissingGameReason = 'La partida no existe';
 
-const initialFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const millisPerSecond = 1000;
 
 @Injectable()

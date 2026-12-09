@@ -1,0 +1,23 @@
+:host {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.status {
+  font-weight: bold;
+  margin: 0;
+}
+
+.position {
+  margin: 0;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.failure {
+  color: #b00020;
+}

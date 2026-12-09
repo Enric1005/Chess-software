@@ -3,6 +3,9 @@
   @if (session(); as session) {
     <nav>
       <a routerLink="/">Salas</a>
+      @if (canPlay(session)) {
+        <a routerLink="/history">Mis partidas</a>
+      }
       @if (hasAccount(session)) {
         <a routerLink="/account">Mi cuenta</a>
       }

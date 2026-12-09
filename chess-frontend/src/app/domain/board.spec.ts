@@ -1,4 +1,4 @@
-import { initialFen } from '../testing/games';
+import { initialFen } from './board';
 import { needsPromotion, pieceAt, squaresOf } from './board';
 
 describe('board', () => {
