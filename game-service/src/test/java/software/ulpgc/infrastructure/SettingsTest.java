@@ -18,6 +18,7 @@ class SettingsTest {
         assertThat(settings.datalakePath()).isEqualTo(Path.of("./datalake"));
         assertThat(settings.gamesPath()).isEqualTo(Path.of("games"));
         assertThat(settings.matchesPath()).isEqualTo(Path.of("data/matches"));
+        assertThat(settings.matchServiceUrl()).isEmpty();
         assertThat(settings.mysqlUrl()).isEmpty();
         assertThat(settings.mysqlUser()).isEqualTo("chess");
     }
@@ -35,11 +36,13 @@ class SettingsTest {
     @Test
     void readsEachValueFromTheEnvironment() {
         Settings settings = Settings.from(Map.of(
-                "PORT", "9090", "DATALAKE_PATH", "/datalake", "GAMES_PATH", "/data/games", "MATCHES_PATH", "/data/matches"));
+                "PORT", "9090", "DATALAKE_PATH", "/datalake", "GAMES_PATH", "/data/games", "MATCHES_PATH", "/data/matches",
+                "MATCH_SERVICE_URL", "http://nginx/internal/match-service"));
 
         assertThat(settings.port()).isEqualTo(9090);
         assertThat(settings.datalakePath()).isEqualTo(Path.of("/datalake"));
         assertThat(settings.gamesPath()).isEqualTo(Path.of("/data/games"));
         assertThat(settings.matchesPath()).isEqualTo(Path.of("/data/matches"));
+        assertThat(settings.matchServiceUrl()).contains("http://nginx/internal/match-service");
     }
 }

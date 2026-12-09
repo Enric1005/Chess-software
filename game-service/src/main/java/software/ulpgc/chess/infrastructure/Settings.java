@@ -4,7 +4,7 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
 
-public record Settings(int port, Path datalakePath, Path gamesPath, Path matchesPath,
+public record Settings(int port, Path datalakePath, Path gamesPath, Path matchesPath, Optional<String> matchServiceUrl,
                        Optional<String> mysqlUrl, String mysqlUser, String mysqlPassword) {
     private static final String defaultPort = "8080";
     private static final String defaultDatalakePath = "./datalake";
@@ -18,6 +18,7 @@ public record Settings(int port, Path datalakePath, Path gamesPath, Path matches
                 Path.of(environment.getOrDefault("DATALAKE_PATH", defaultDatalakePath)),
                 Path.of(environment.getOrDefault("GAMES_PATH", defaultGamesPath)),
                 Path.of(environment.getOrDefault("MATCHES_PATH", defaultMatchesPath)),
+                Optional.ofNullable(environment.get("MATCH_SERVICE_URL")),
                 Optional.ofNullable(environment.get("MYSQL_URL")),
                 environment.getOrDefault("MYSQL_USER", defaultMysqlUser),
                 environment.getOrDefault("MYSQL_PASSWORD", ""));

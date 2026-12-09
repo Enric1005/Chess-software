@@ -17,6 +17,8 @@ import software.ulpgc.chess.infrastructure.adapters.JsonMoveDeserializer;
 
 import java.time.Instant;
 
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ResignOperationTest {
@@ -77,5 +79,6 @@ class ResignOperationTest {
 
         assertThat(archive.archived()).hasSize(1);
         assertThat(archive.archived().getFirst().status()).isEqualTo(GameStatus.RESIGNED);
+        assertThat(archive.winners()).containsExactly(Optional.of("black-1"));
     }
 }

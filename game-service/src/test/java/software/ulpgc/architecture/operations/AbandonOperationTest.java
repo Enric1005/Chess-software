@@ -22,7 +22,7 @@ class AbandonOperationTest {
     private final Operation abandon = new AbandonOperation(games, TestGameEvents.recordingInto(events, archive, () -> now));
 
     @Test
-    void abandoningAWaitingRoomClosesItWithoutWinner() {
+    void abandoningAWaitingRoomClosesItWithoutWinnerAndWithoutArchivingIt() {
         games.save(Game.waiting("game-1", "white-1"));
 
         Operation.Output output = abandon.execute(FakeInput.forGame("game-1", "white-1", ""));
@@ -30,7 +30,7 @@ class AbandonOperationTest {
         assertThat(output.status()).isEqualTo(200);
         assertThat(games.find("game-1").get().status()).isEqualTo(GameStatus.ABANDONED);
         assertThat(events.published()).containsExactly(new GameEnded("game-1", "ABANDONED", null, now));
-        assertThat(archive.archived()).hasSize(1);
+        assertThat(archive.archived()).isEmpty();
     }
 
     @Test
@@ -64,6 +64,6 @@ class AbandonOperationTest {
         abandon.execute(FakeInput.forGame("game-1", "white-1", ""));
         abandon.execute(FakeInput.forGame("game-1", "white-1", ""));
 
-        assertThat(archive.archived()).hasSize(1);
+        assertThat(archive.archived()).isEmpty();
     }
 }

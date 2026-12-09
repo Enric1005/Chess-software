@@ -41,6 +41,8 @@ import software.ulpgc.chess.infrastructure.adapters.JsonlEventPublisher;
 import software.ulpgc.chess.infrastructure.adapters.MatchArchiveListener;
 import software.ulpgc.chess.infrastructure.adapters.SystemClock;
 import software.ulpgc.chess.infrastructure.adapters.UuidIdGenerator;
+import software.ulpgc.chess.infrastructure.adapters.http.HttpMatchArchive;
+import software.ulpgc.chess.infrastructure.adapters.http.JsonMatchWriter;
 import software.ulpgc.chess.infrastructure.adapters.persistence.FileGameStore;
 import software.ulpgc.chess.infrastructure.adapters.persistence.FileMatchArchive;
 import software.ulpgc.chess.infrastructure.adapters.persistence.MySqlDatabase;
@@ -68,7 +70,7 @@ public class Main {
         Clock clock = new SystemClock();
         EventPublisher events = new JsonlEventPublisher(settings.datalakePath(), "game", clock);
         GameRepository games = new GameRepository(store, serializer, deserializer);
-        MatchArchive archive = new FileMatchArchive(settings.matchesPath(), serializer);
+        MatchArchive archive = matchArchiveFor(settings, serializer, positionSerializer, clock);
         List<GameListener> listeners = List.of(new MatchArchiveListener(archive), new DatalakeListener(events));
         GameEvents gameEvents = new GameEvents(listeners, clock, positionSerializer);
         MoveValidator validator = ChessRules.validator();
@@ -90,6 +92,12 @@ public class Main {
         if (settings.mysqlUrl().isEmpty()) return new FileGameStore(settings.gamesPath().toFile(), deserializer);
         MySqlDatabase database = new MySqlDatabase(settings.mysqlUrl().get(), settings.mysqlUser(), settings.mysqlPassword());
         return new MySqlGameStore(database).createTableIfMissing();
+    }
+
+    private static MatchArchive matchArchiveFor(Settings settings, GameSerializer serializer,
+                                                PositionSerializer positionSerializer, Clock clock) {
+        if (settings.matchServiceUrl().isEmpty()) return new FileMatchArchive(settings.matchesPath(), serializer);
+        return new HttpMatchArchive(settings.matchServiceUrl().get(), new JsonMatchWriter(positionSerializer), clock);
     }
 
     private static void execute(Context context, Operation operation) {

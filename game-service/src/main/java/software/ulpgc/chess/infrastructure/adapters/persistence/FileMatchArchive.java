@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 
 public class FileMatchArchive implements MatchArchive {
     private static final String extension = ".json";
@@ -21,7 +22,7 @@ public class FileMatchArchive implements MatchArchive {
     }
 
     @Override
-    public void archive(Game game) {
+    public void archive(Game game, Optional<String> winnerPlayerId) {
         try {
             write(root.resolve(game.id() + extension), serializer.serialize(game));
         } catch (IOException exception) {

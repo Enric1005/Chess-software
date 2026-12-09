@@ -24,6 +24,7 @@ services:
       JAVA_TOOL_OPTIONS: -Xmx128m
       DATALAKE_PATH: /datalake
       MATCHES_PATH: /data/matches
+      MATCH_SERVICE_URL: http://nginx/internal/match-service
       MYSQL_URL: jdbc:mysql://mysql:3306/game
       MYSQL_USER: ${MYSQL_USER:-chess}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}

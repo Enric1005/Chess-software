@@ -9,6 +9,7 @@ import software.ulpgc.chess.architecture.model.events.PlayerJoined;
 import software.ulpgc.chess.infrastructure.adapters.MatchArchiveListener;
 
 import java.time.Instant;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,12 +21,29 @@ class MatchArchiveListenerTest {
     private final Game started = Game.waiting("game-1", "white-1").joinedBy("black-1", now);
 
     @Test
-    void archivesTheGameWhenItEnds() {
+    void archivesTheGameWithItsWinnerWhenItEnds() {
         Game resigned = started.endedAs(GameStatus.RESIGNED);
 
         listener.onEvent(resigned, new GameEnded("game-1", "RESIGNED", "black-1", now));
 
         assertThat(archive.archived()).containsExactly(resigned);
+        assertThat(archive.winners()).containsExactly(Optional.of("black-1"));
+    }
+
+    @Test
+    void aDrawHasNoWinner() {
+        listener.onEvent(started.endedAs(GameStatus.STALEMATE), new GameEnded("game-1", "STALEMATE", null, now));
+
+        assertThat(archive.winners()).containsExactly(Optional.empty());
+    }
+
+    @Test
+    void doesNotArchiveARoomClosedWithoutRival() {
+        Game closed = Game.waiting("game-1", "white-1").endedAs(GameStatus.ABANDONED);
+
+        listener.onEvent(closed, new GameEnded("game-1", "ABANDONED", null, now));
+
+        assertThat(archive.archived()).isEmpty();
     }
 
     @Test
