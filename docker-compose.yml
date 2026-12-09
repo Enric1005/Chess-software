@@ -63,6 +63,22 @@ services:
       mysql:
         condition: service_healthy
 
+  auth-service:
+    build: ./auth-service
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx128m
+      DATALAKE_PATH: /datalake
+      REGISTER_SERVICE_URL: http://nginx/internal/register-service
+      PLAYER_SERVICE_URL: http://nginx/internal/player-service
+      MYSQL_URL: jdbc:mysql://mysql:3306/auth
+      MYSQL_USER: ${MYSQL_USER:-chess}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
+    volumes:
+      - ./datalake:/datalake
+    depends_on:
+      mysql:
+        condition: service_healthy
+
   chess-frontend:
     build: ./chess-frontend
 
