@@ -1,9 +1,9 @@
 import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Game, Move, TimeControl } from '../domain/game';
+import { Game, ListedStatus, Move, TimeControl } from '../domain/game';
 
 export interface GameService {
-  openRooms(): Observable<Game[]>;
+  games(status: ListedStatus): Observable<Game[]>;
   createRoom(playerId: string, timeControl: TimeControl): Observable<Game>;
   game(gameId: string): Observable<Game>;
   join(gameId: string, playerId: string): Observable<Game>;

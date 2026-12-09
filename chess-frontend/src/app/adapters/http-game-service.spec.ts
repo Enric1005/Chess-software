@@ -2,7 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { HttpGameService, readTimeoutMillis, unreachableServerReason } from './http-game-service';
+import { unreachableServerReason } from './http-errors';
+import { HttpGameService, readTimeoutMillis } from './http-game-service';
 
 describe('HttpGameService', () => {
   let service: HttpGameService;
@@ -17,11 +18,19 @@ describe('HttpGameService', () => {
   afterEach(() => server.verify());
 
   it('asks for the games waiting for a rival', async () => {
-    const rooms = firstValueFrom(service.openRooms());
+    const rooms = firstValueFrom(service.games('WAITING'));
 
     server.expectOne('/api/games?status=WAITING').flush([]);
 
     expect(await rooms).toEqual([]);
+  });
+
+  it('asks for the games being played', async () => {
+    const games = firstValueFrom(service.games('IN_PROGRESS'));
+
+    server.expectOne('/api/games?status=IN_PROGRESS').flush([]);
+
+    expect(await games).toEqual([]);
   });
 
   it('creates a room with the time and the player who creates it', async () => {
@@ -44,7 +53,7 @@ describe('HttpGameService', () => {
   });
 
   it('explains when the server cannot be reached', async () => {
-    const rooms = firstValueFrom(service.openRooms());
+    const rooms = firstValueFrom(service.games('WAITING'));
 
     server.expectOne('/api/games?status=WAITING').error(new ProgressEvent('error'));
 

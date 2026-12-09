@@ -1,5 +1,14 @@
 <header>
   <h1>Ajedrez</h1>
+  @if (session(); as session) {
+    <nav>
+      <a routerLink="/">Salas</a>
+      @if (hasAccount(session)) {
+        <a routerLink="/account">Mi cuenta</a>
+      }
+      <button type="button" (click)="signOut()">Cerrar sesión</button>
+    </nav>
+  }
 </header>
 <main>
   <router-outlet />

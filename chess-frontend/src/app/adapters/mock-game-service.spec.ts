@@ -7,7 +7,7 @@ describe('MockGameService', () => {
     await firstValueFrom(service.createRoom('ana', '10'));
     await firstValueFrom(service.createRoom('luis', '15'));
 
-    const rooms = await firstValueFrom(service.openRooms());
+    const rooms = await firstValueFrom(service.games('WAITING'));
 
     expect(rooms.map((room) => room.whitePlayerId)).toEqual(['luis', 'ana']);
     expect(new Set(rooms.map((room) => room.id)).size).toBe(2);
@@ -32,7 +32,7 @@ describe('MockGameService', () => {
     expect(game.blackPlayerId).toBe('luis');
     expect(game.fen.split(' ')[1]).toBe('b');
     expect(game.version).toBe(2);
-    expect(await firstValueFrom(service.openRooms())).toEqual([]);
+    expect(await firstValueFrom(service.games('WAITING'))).toEqual([]);
   });
 
   it('says when the game does not exist', async () => {

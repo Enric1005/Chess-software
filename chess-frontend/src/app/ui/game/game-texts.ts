@@ -32,9 +32,10 @@ export function colorName(color: Color): string {
   return color === 'white' ? 'blancas' : 'negras';
 }
 
-export function playerName(game: Game, color: Color): string {
-  if (color === 'white') return game.whitePlayerId;
-  return game.blackPlayerId ?? 'Esperando rival';
+export function playerName(game: Game, color: Color, viewer: Color | null): string {
+  if (color === 'black' && game.blackPlayerId === null) return 'Esperando rival';
+  if (viewer === null) return 'Jugador';
+  return viewer === color ? 'Tú' : 'Rival';
 }
 
 function turnText(turn: Color, viewer: Color | null): string {

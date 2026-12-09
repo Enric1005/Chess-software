@@ -1,0 +1,28 @@
+<h2>Entrar</h2>
+
+<form (ngSubmit)="signIn()">
+  <label for="login">Usuario o correo electrónico</label>
+  <input id="login" name="login" type="text" autocomplete="username" [ngModel]="login()" (ngModelChange)="login.set($event)" />
+  <label for="password">Contraseña</label>
+  <input
+    id="password"
+    name="password"
+    type="password"
+    autocomplete="current-password"
+    [ngModel]="password()"
+    (ngModelChange)="password.set($event)"
+  />
+  <button type="submit">Entrar</button>
+</form>
+
+@if (failure(); as failure) {
+  <p class="failure">{{ failure }}</p>
+}
+
+<p>¿No tienes cuenta? <a routerLink="/register">Regístrate</a></p>
+
+<section>
+  <h2>Jugar sin cuenta</h2>
+  <p class="hint">Te daremos un nombre de invitado. Si cierras la sesión o borras los datos del navegador, no podrás volver a entrar con él.</p>
+  <button type="button" (click)="enterAsGuest()">Entrar como invitado</button>
+</section>

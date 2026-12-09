@@ -4,7 +4,7 @@ import { GameService } from '../ports/game-service';
 export function failingGameService(reason: string): GameService {
   const fail = (): Observable<never> => throwError(() => new Error(reason));
   return {
-    openRooms: fail,
+    games: fail,
     createRoom: fail,
     game: fail,
     join: fail,

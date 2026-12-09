@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { Game, GameClock, GameStatus, Move, TimeControl, limitSecondsOf } from '../domain/game';
+import { Game, GameClock, GameStatus, ListedStatus, Move, TimeControl, limitSecondsOf } from '../domain/game';
 import { GameService } from '../ports/game-service';
 import { afterMove } from './mock-board';
 
@@ -11,11 +11,11 @@ const millisPerSecond = 1000;
 
 @Injectable()
 export class MockGameService implements GameService {
-  private games: Game[] = [];
+  private stored: Game[] = [];
   private createdCount = 0;
 
-  openRooms(): Observable<Game[]> {
-    return of(this.games.filter((game) => game.status === 'WAITING'));
+  games(status: ListedStatus): Observable<Game[]> {
+    return of(this.stored.filter((game) => game.status === status));
   }
 
   createRoom(playerId: string, timeControl: TimeControl): Observable<Game> {
@@ -30,7 +30,7 @@ export class MockGameService implements GameService {
       clock: clockFor(timeControl),
       version: 0,
     };
-    this.games = [game, ...this.games];
+    this.stored = [game, ...this.stored];
     return of(game);
   }
 
@@ -68,12 +68,12 @@ export class MockGameService implements GameService {
     const game = this.find(gameId);
     if (!game) return throwError(() => new Error(mockMissingGameReason));
     const changed = { ...update(game), version: game.version + 1 };
-    this.games = this.games.map((candidate) => (candidate.id === gameId ? changed : candidate));
+    this.stored = this.stored.map((candidate) => (candidate.id === gameId ? changed : candidate));
     return of(changed);
   }
 
   private find(gameId: string): Game | undefined {
-    return this.games.find((game) => game.id === gameId);
+    return this.stored.find((game) => game.id === gameId);
   }
 }
 

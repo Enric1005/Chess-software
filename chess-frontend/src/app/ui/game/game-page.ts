@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Observable, Subject, interval, map, switchMap } from 'rxjs';
 import { needsPromotion } from '../../domain/board';
 import { Color, Game, Move, PromotionPiece, colorOf, opponentOf } from '../../domain/game';
-import { PlayerIdentity } from '../../session/player-identity';
+import { CurrentSession } from '../../session/current-session';
 import { GameActions } from '../../use-cases/game-actions';
 import { WatchGame, noGameYet } from '../../use-cases/watch-game';
 import { ChessBoard, MoveRequest } from '../board/chess-board';
@@ -26,7 +26,7 @@ export class GamePage {
 
   private readonly watchGame = inject(WatchGame);
   private readonly actions = inject(GameActions);
-  private readonly playerId = inject(PlayerIdentity).playerId;
+  private readonly playerId = inject(CurrentSession).playerId;
   private readonly refreshes = new Subject<void>();
   private readonly update = toSignal(
     toObservable(this.id).pipe(switchMap((id) => this.watchGame.watch(id, this.refreshes))),
@@ -81,6 +81,6 @@ export class GamePage {
   private colorInGame(): Color | null {
     const game = this.game();
     if (game === null) return null;
-    return colorOf(game, this.playerId().trim());
+    return colorOf(game, this.playerId());
   }
 }

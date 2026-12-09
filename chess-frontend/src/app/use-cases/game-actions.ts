@@ -3,7 +3,7 @@ import { Observable, throwError } from 'rxjs';
 import { Game, Move } from '../domain/game';
 import { gameService } from '../ports/game-service';
 
-export const unknownPlayerReason = 'Escribe tu nombre de jugador en la pantalla de salas para poder jugar.';
+export const unknownPlayerReason = 'Solo los jugadores pueden jugar. Entra con una cuenta de jugador o como invitado.';
 
 @Injectable({ providedIn: 'root' })
 export class GameActions {

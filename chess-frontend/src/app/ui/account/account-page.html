@@ -1,0 +1,21 @@
+<h2>Mi cuenta</h2>
+
+@if (session(); as session) {
+  <p>Participas como {{ roleNames[session.role] }}.</p>
+}
+
+<section>
+  <h3>Borrar la cuenta</h3>
+  <p class="hint">Se borrarán tus datos y no podrás volver a entrar con ella. Las partidas que jugaste se conservan.</p>
+  @if (confirming()) {
+    <p>¿Seguro que quieres borrar tu cuenta? No se puede deshacer.</p>
+    <button type="button" (click)="deleteAccount()">Sí, borrar mi cuenta</button>
+    <button type="button" (click)="confirming.set(false)">Cancelar</button>
+  } @else {
+    <button type="button" (click)="confirming.set(true)">Borrar mi cuenta</button>
+  }
+</section>
+
+@if (failure(); as failure) {
+  <p class="failure">{{ failure }}</p>
+}

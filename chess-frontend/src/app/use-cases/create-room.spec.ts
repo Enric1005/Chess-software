@@ -27,7 +27,7 @@ describe('CreateRoom', () => {
     expect(room.clock.limitSeconds).toBeNull();
   });
 
-  it('asks for a player name before creating a room', async () => {
+  it('lets only players create a room', async () => {
     await expect(firstValueFrom(createRoom.execute('   ', '10'))).rejects.toThrow(missingPlayerReason);
   });
 });

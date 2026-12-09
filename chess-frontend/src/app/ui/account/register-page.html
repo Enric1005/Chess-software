@@ -1,0 +1,34 @@
+<h2>Crear una cuenta</h2>
+
+<form (ngSubmit)="register()">
+  <label for="firstName">Nombre</label>
+  <input id="firstName" name="firstName" type="text" autocomplete="given-name" [ngModel]="firstName()" (ngModelChange)="firstName.set($event)" />
+  <label for="lastName">Apellido</label>
+  <input id="lastName" name="lastName" type="text" autocomplete="family-name" [ngModel]="lastName()" (ngModelChange)="lastName.set($event)" />
+  <label for="birthDate">Fecha de nacimiento</label>
+  <input id="birthDate" name="birthDate" type="date" autocomplete="bday" [ngModel]="birthDate()" (ngModelChange)="birthDate.set($event)" />
+  <label for="email">Correo electrónico</label>
+  <input id="email" name="email" type="email" autocomplete="email" [ngModel]="email()" (ngModelChange)="email.set($event)" />
+  <label for="username">Nombre de usuario</label>
+  <input id="username" name="username" type="text" autocomplete="username" [ngModel]="username()" (ngModelChange)="username.set($event)" />
+  <label for="password">Contraseña (al menos 8 caracteres)</label>
+  <input id="password" name="password" type="password" autocomplete="new-password" [ngModel]="password()" (ngModelChange)="password.set($event)" />
+  <fieldset>
+    <legend>¿Cómo quieres participar?</legend>
+    <label>
+      <input type="radio" name="role" value="PLAYER" [ngModel]="role()" (ngModelChange)="role.set($event)" />
+      Jugador: creo salas y juego partidas
+    </label>
+    <label>
+      <input type="radio" name="role" value="SPECTATOR" [ngModel]="role()" (ngModelChange)="role.set($event)" />
+      Espectador: solo veo partidas
+    </label>
+  </fieldset>
+  <button type="submit">Crear cuenta</button>
+</form>
+
+@if (failure(); as failure) {
+  <p class="failure">{{ failure }}</p>
+}
+
+<p>¿Ya tienes cuenta? <a routerLink="/sign-in">Entra</a></p>

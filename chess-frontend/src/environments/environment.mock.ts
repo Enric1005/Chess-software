@@ -1,3 +1,3 @@
 export const environment = {
-  useMockGameService: true,
+  useMocks: true,
 };

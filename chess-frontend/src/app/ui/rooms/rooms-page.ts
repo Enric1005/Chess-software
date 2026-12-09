@@ -1,13 +1,14 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
 import { Game, TimeControl, limitSecondsOf, timeControls } from '../../domain/game';
-import { PlayerIdentity } from '../../session/player-identity';
+import { canPlay } from '../../domain/session';
+import { CurrentSession } from '../../session/current-session';
 import { CreateRoom } from '../../use-cases/create-room';
 import { GameActions } from '../../use-cases/game-actions';
-import { ListOpenRooms, noRoomsYet } from '../../use-cases/list-open-rooms';
+import { ListGames, noGamesYet } from '../../use-cases/list-games';
 import { timeLimitText } from '../time-texts';
 
 @Component({
@@ -17,34 +18,47 @@ import { timeLimitText } from '../time-texts';
   styleUrl: './rooms-page.css',
 })
 export class RoomsPage {
-  private readonly listOpenRooms = inject(ListOpenRooms);
+  private readonly listGames = inject(ListGames);
   private readonly createRoom = inject(CreateRoom);
   private readonly actions = inject(GameActions);
   private readonly router = inject(Router);
+  private readonly current = inject(CurrentSession);
   private readonly refreshes = new Subject<void>();
 
-  protected readonly identity = inject(PlayerIdentity);
   protected readonly timeControls = timeControls;
   protected readonly limitSecondsOf = limitSecondsOf;
   protected readonly timeLimitText = timeLimitText;
   protected readonly timeControl = signal<TimeControl>('10');
-  protected readonly openRooms = toSignal(this.listOpenRooms.watch(this.refreshes), { initialValue: noRoomsYet });
+  protected readonly canPlay = computed(() => this.sessionCanPlay());
+  protected readonly openRooms = toSignal(this.listGames.watch('WAITING', this.refreshes), { initialValue: noGamesYet });
+  protected readonly gamesInProgress = toSignal(this.listGames.watch('IN_PROGRESS', this.refreshes), { initialValue: noGamesYet });
   protected readonly failure = signal<string | null>(null);
 
   protected create(): void {
-    this.enter(this.createRoom.execute(this.identity.playerId(), this.timeControl()));
+    this.enter(this.createRoom.execute(this.current.playerId(), this.timeControl()));
   }
 
   protected join(room: Game): void {
-    this.enter(this.actions.join(room.id, this.identity.playerId()));
+    this.enter(this.actions.join(room.id, this.current.playerId()));
   }
 
-  protected open(room: Game): void {
-    this.router.navigate(['/games', room.id]);
+  protected open(game: Game): void {
+    this.router.navigate(['/games', game.id]);
   }
 
-  protected isMine(room: Game): boolean {
-    return room.whitePlayerId === this.identity.playerId().trim();
+  protected isMine(game: Game): boolean {
+    const playerId = this.current.playerId();
+    return game.whitePlayerId === playerId || game.blackPlayerId === playerId;
+  }
+
+  protected roomText(room: Game): string {
+    if (this.isMine(room)) return 'Tu sala';
+    return this.canPlay() ? 'Un rival te espera' : 'Esperando rival';
+  }
+
+  private sessionCanPlay(): boolean {
+    const session = this.current.session();
+    return session !== null && canPlay(session);
   }
 
   private enter(request: Observable<Game>): void {

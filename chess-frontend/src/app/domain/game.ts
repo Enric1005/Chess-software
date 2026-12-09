@@ -8,6 +8,8 @@ export type GameStatus =
   | 'ABANDONED'
   | 'TIMEOUT';
 
+export type ListedStatus = 'WAITING' | 'IN_PROGRESS';
+
 export type Color = 'white' | 'black';
 
 export type TimeControl = '3' | '5' | '10' | '15' | 'unlimited';

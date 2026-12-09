@@ -3,7 +3,7 @@ import { Observable, throwError } from 'rxjs';
 import { Game, TimeControl } from '../domain/game';
 import { gameService } from '../ports/game-service';
 
-export const missingPlayerReason = 'Escribe tu nombre de jugador antes de crear una sala.';
+export const missingPlayerReason = 'Solo los jugadores pueden crear salas. Entra con una cuenta de jugador o como invitado.';
 
 @Injectable({ providedIn: 'root' })
 export class CreateRoom {

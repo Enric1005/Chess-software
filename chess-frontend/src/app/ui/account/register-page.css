@@ -1,0 +1,24 @@
+:host {
+  display: grid;
+  gap: 1rem;
+}
+
+form,
+fieldset {
+  display: grid;
+  gap: 0.5rem;
+}
+
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.failure {
+  color: #b00020;
+}
+
+.hint {
+  color: #666;
+}

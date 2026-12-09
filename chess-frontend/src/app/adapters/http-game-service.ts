@@ -1,22 +1,19 @@
-import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, throwError, timeout } from 'rxjs';
-import { Game, Move, TimeControl } from '../domain/game';
+import { Observable, catchError, timeout } from 'rxjs';
+import { Game, ListedStatus, Move, TimeControl } from '../domain/game';
 import { GameService } from '../ports/game-service';
-
-export const unreachableServerReason = 'No se puede conectar con el servidor. Inténtalo de nuevo en un momento.';
+import { toReadableError } from './http-errors';
 
 export const readTimeoutMillis = 5000;
-
-const firstServerErrorStatus = 500;
 
 @Injectable()
 export class HttpGameService implements GameService {
   private readonly http = inject(HttpClient);
   private readonly gamesUrl = '/api/games';
 
-  openRooms(): Observable<Game[]> {
-    const params = new HttpParams().set('status', 'WAITING');
+  games(status: ListedStatus): Observable<Game[]> {
+    const params = new HttpParams().set('status', status);
     return this.http.get<Game[]>(this.gamesUrl, { params }).pipe(timeout(readTimeoutMillis), catchError(toReadableError));
   }
 
@@ -61,14 +58,4 @@ export class HttpGameService implements GameService {
 
 function playerHeader(playerId: string): HttpHeaders {
   return new HttpHeaders().set('X-Player-Id', playerId);
-}
-
-function toReadableError(response: HttpErrorResponse): Observable<never> {
-  return throwError(() => new Error(reasonOf(response)));
-}
-
-function reasonOf(response: HttpErrorResponse): string {
-  if (response.status >= firstServerErrorStatus) return unreachableServerReason;
-  if (typeof response.error === 'string' && response.error.length > 0) return response.error;
-  return unreachableServerReason;
 }

@@ -11,9 +11,10 @@ import { colorName, playerName } from './game-texts';
 export class PlayerBar {
   readonly game = input.required<Game>();
   readonly color = input.required<Color>();
+  readonly viewer = input.required<Color | null>();
   readonly millisSinceRead = input.required<number>();
 
-  protected readonly name = computed(() => playerName(this.game(), this.color()));
+  protected readonly name = computed(() => playerName(this.game(), this.color(), this.viewer()));
   protected readonly colorName = computed(() => colorName(this.color()));
   protected readonly hasTurn = computed(() => isTurnOf(this.game(), this.color()));
   protected readonly clock = computed(() => this.remainingTime());

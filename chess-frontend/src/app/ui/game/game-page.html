@@ -7,7 +7,7 @@
 @if (game(); as game) {
   <p class="status">{{ status(game) }}</p>
 
-  <app-player-bar [game]="game" [color]="rivalColor()" [millisSinceRead]="millisSinceRead()" />
+  <app-player-bar [game]="game" [color]="rivalColor()" [viewer]="myColor()" [millisSinceRead]="millisSinceRead()" />
 
   <app-chess-board
     [fen]="game.fen"
@@ -17,7 +17,7 @@
     (moveRequested)="requestMove(game, $event)"
   />
 
-  <app-player-bar [game]="game" [color]="orientation()" [millisSinceRead]="millisSinceRead()" />
+  <app-player-bar [game]="game" [color]="orientation()" [viewer]="myColor()" [millisSinceRead]="millisSinceRead()" />
 
   @if (pendingPromotion(); as request) {
     <app-promotion-picker (chosen)="promote(request, $event)" (cancelled)="pendingPromotion.set(null)" />
