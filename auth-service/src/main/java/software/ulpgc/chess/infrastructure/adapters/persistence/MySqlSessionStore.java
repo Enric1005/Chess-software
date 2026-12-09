@@ -20,6 +20,8 @@ public class MySqlSessionStore implements SessionStore {
     private static final String select = "SELECT * FROM sessions WHERE token = ?";
     private static final String insert = "INSERT INTO sessions (token, account_id, player_id, role, expires_at) VALUES (?, ?, ?, ?, ?)";
 
+    private static final String delete = "DELETE FROM sessions WHERE token = ?";
+
     private final MySqlDatabase database;
 
     public MySqlSessionStore(MySqlDatabase database) {
@@ -39,6 +41,11 @@ public class MySqlSessionStore implements SessionStore {
     @Override
     public void add(Session session) {
         database.run(connection -> statement(connection, insert, SessionRows.valuesOf(session)).executeUpdate());
+    }
+
+    @Override
+    public void remove(String token) {
+        database.run(connection -> statement(connection, delete, token).executeUpdate());
     }
 
     private Optional<Session> sessionFrom(Connection connection, String token) throws SQLException {

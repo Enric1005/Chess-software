@@ -19,4 +19,9 @@ public class InMemorySessionStore implements SessionStore {
     public void add(Session session) {
         sessions.put(session.token(), session);
     }
+
+    @Override
+    public void remove(String token) {
+        sessions.remove(token);
+    }
 }

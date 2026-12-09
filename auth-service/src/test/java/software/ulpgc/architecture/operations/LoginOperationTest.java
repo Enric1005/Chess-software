@@ -25,7 +25,7 @@ class LoginOperationTest {
     private static final Operation.Output unavailable = Operation.Output.unavailable(LoginOperation.unavailableReason);
     private final InMemorySessionStore store = new InMemorySessionStore();
     private final RecordingEventPublisher publisher = new RecordingEventPublisher();
-    private final PlayerDirectory players = username -> "player of " + username;
+    private final PlayerDirectory players = new FakePlayerDirectory();
 
     @Test
     void startsTheSessionOfAPlayer() {
@@ -39,7 +39,7 @@ class LoginOperationTest {
 
     @Test
     void startsTheSessionOfASpectatorWithoutAskingForItsPlayer() {
-        Operation.Output output = login(credentials, accepting(Role.SPECTATOR), LoginOperationTest::noPlayers);
+        Operation.Output output = login(credentials, accepting(Role.SPECTATOR), new StoppedPlayerDirectory());
 
         assertThat(output).isEqualTo(Operation.Output.created("token-1"));
         assertThat(store.find("token-1")).contains(
@@ -60,7 +60,7 @@ class LoginOperationTest {
     @Test
     void doesNotStartWhenAnotherServiceDoesNotAnswer() {
         assertNotStarted(login(credentials, LoginOperationTest::noVerifier, players), unavailable);
-        assertNotStarted(login(credentials, accepting(Role.PLAYER), LoginOperationTest::noPlayers), unavailable);
+        assertNotStarted(login(credentials, accepting(Role.PLAYER), new StoppedPlayerDirectory()), unavailable);
     }
 
     private void assertNotStarted(Operation.Output output, Operation.Output expected) {
@@ -80,9 +80,5 @@ class LoginOperationTest {
 
     private static Optional<Account> noVerifier(Credentials credentials) {
         throw new ServiceUnavailableException("register-service is stopped");
-    }
-
-    private static String noPlayers(String username) {
-        throw new ServiceUnavailableException("player-service is stopped");
     }
 }

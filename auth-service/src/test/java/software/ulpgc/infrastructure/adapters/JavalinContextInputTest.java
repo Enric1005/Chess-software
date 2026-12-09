@@ -18,7 +18,7 @@ class JavalinContextInputTest {
 
     @BeforeEach
     void startServer() {
-        server = Javalin.create(config -> config.routes.post("/sessions", context -> context.result(new JavalinContextInput(context).body()))).start(0);
+        server = Javalin.create(config -> config.routes.post("/sessions/{token}", context -> context.result(bodyAndToken(new JavalinContextInput(context))))).start(0);
     }
 
     @AfterEach
@@ -27,10 +27,14 @@ class JavalinContextInputTest {
     }
 
     @Test
-    void readsTheBody() throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + server.port() + "/sessions"))
+    void readsTheBodyAndThePathParameter() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + server.port() + "/sessions/abc"))
                 .POST(HttpRequest.BodyPublishers.ofString("{}")).build();
 
-        assertThat(HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString()).body()).isEqualTo("{}");
+        assertThat(HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString()).body()).isEqualTo("{}|abc");
+    }
+
+    private static String bodyAndToken(JavalinContextInput input) {
+        return input.body() + "|" + input.pathParam("token");
     }
 }

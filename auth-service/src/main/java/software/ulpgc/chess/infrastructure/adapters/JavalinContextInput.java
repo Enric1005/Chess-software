@@ -14,4 +14,9 @@ public class JavalinContextInput implements Operation.Input {
     public String body() {
         return context.body();
     }
+
+    @Override
+    public String pathParam(String name) {
+        return context.pathParam(name);
+    }
 }

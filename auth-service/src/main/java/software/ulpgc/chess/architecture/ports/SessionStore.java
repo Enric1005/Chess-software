@@ -8,4 +8,6 @@ public interface SessionStore {
     Optional<Session> find(String token);
 
     void add(Session session);
+
+    void remove(String token);
 }

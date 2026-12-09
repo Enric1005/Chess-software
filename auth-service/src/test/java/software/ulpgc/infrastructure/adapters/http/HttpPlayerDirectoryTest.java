@@ -28,6 +28,21 @@ class HttpPlayerDirectoryTest {
         }
     }
 
+    @Test
+    void createsAGuest() throws IOException {
+        try (FakeService service = FakeService.answering(201, "{\"id\":\"guest-1\",\"username\":\"invitado_1\"}")) {
+            assertThat(directoryOf(service).createGuest()).isEqualTo("guest-1");
+            assertThat(service.requests()).containsExactly("POST /players {\"guest\":true}");
+        }
+    }
+
+    @Test
+    void aRejectedGuestIsUnavailable() throws IOException {
+        try (FakeService service = FakeService.answering(409, "")) {
+            assertThatThrownBy(() -> directoryOf(service).createGuest()).isInstanceOf(ServiceUnavailableException.class);
+        }
+    }
+
     private static PlayerDirectory directoryOf(FakeService service) {
         return new HttpPlayerDirectory(new ServiceClient(service.url()));
     }

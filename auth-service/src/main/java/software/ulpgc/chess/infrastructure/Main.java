@@ -3,8 +3,11 @@ package software.ulpgc.chess.infrastructure;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import software.ulpgc.chess.architecture.operations.GuestLoginOperation;
 import software.ulpgc.chess.architecture.operations.HealthOperation;
 import software.ulpgc.chess.architecture.operations.LoginOperation;
+import software.ulpgc.chess.architecture.operations.LogoutOperation;
+import software.ulpgc.chess.architecture.operations.RetrieveSessionOperation;
 import software.ulpgc.chess.architecture.operations.support.SessionStarter;
 import software.ulpgc.chess.architecture.ports.Clock;
 import software.ulpgc.chess.architecture.ports.CredentialVerifier;
@@ -51,6 +54,9 @@ public class Main {
         config.routes.get("/health", context -> execute(context, new HealthOperation()));
         config.routes.post("/sessions", context -> execute(context,
                 new LoginOperation(deserializer, verifier, players, tokenGenerator, clock, sessions, serializer)));
+        config.routes.post("/guests", context -> execute(context, new GuestLoginOperation(players, tokenGenerator, sessions, serializer)));
+        config.routes.get("/sessions/{token}", context -> execute(context, new RetrieveSessionOperation(store, clock, serializer)));
+        config.routes.delete("/sessions/{token}", context -> execute(context, new LogoutOperation(store, publisher, clock)));
     }
 
     private static MySqlDatabase databaseFor(Settings settings) {

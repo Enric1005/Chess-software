@@ -12,4 +12,12 @@ public record Session(String token, Optional<String> accountId, Optional<String>
         Instant expiresAt = now.plus(accountDuration).truncatedTo(ChronoUnit.SECONDS);
         return new Session(token, Optional.of(account.id()), playerId, account.role(), Optional.of(expiresAt));
     }
+
+    public static Session ofGuest(String token, String playerId) {
+        return new Session(token, Optional.empty(), Optional.of(playerId), Role.PLAYER, Optional.empty());
+    }
+
+    public boolean isValidAt(Instant now) {
+        return expiresAt.isEmpty() || now.isBefore(expiresAt.get());
+    }
 }

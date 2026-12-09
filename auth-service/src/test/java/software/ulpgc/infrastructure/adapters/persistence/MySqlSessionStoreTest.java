@@ -45,6 +45,15 @@ class MySqlSessionStoreTest {
     }
 
     @Test
+    void removesASession() {
+        store.add(new Session(token, Optional.empty(), Optional.of("player-1"), Role.PLAYER, Optional.empty()));
+
+        store.remove(token);
+
+        assertThat(store.find(token)).isEmpty();
+    }
+
+    @Test
     void anUnknownTokenIsEmpty() {
         assertThat(store.find(token)).isEmpty();
     }
