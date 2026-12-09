@@ -4,12 +4,13 @@ import { RouterLink } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { MatchSummary, Outcome, colorIn, outcomeFor } from '../../domain/match';
 import { CurrentSession } from '../../session/current-session';
+import { PlayerName } from '../player-name/player-name';
 import { ListMatches, MatchList, noMatches } from '../../use-cases/list-matches';
 import { dateText, moveCountText, resultText, sideText } from './match-texts';
 
 @Component({
   selector: 'app-history-page',
-  imports: [RouterLink],
+  imports: [RouterLink, PlayerName],
   templateUrl: './history-page.html',
   styleUrl: './history-page.css',
 })
@@ -28,9 +29,16 @@ export class HistoryPage {
     return outcomeFor(match, colorIn(match, this.playerId()) ?? 'white');
   }
 
-  protected details(match: MatchSummary): string {
-    const side = sideText(colorIn(match, this.playerId()) ?? 'white');
-    return `${side} · ${moveCountText(match.moveCount)} · ${dateText(match.endedAt)}`;
+  protected side(match: MatchSummary): string {
+    return sideText(colorIn(match, this.playerId()) ?? 'white');
+  }
+
+  protected rivalOf(match: MatchSummary): string {
+    return colorIn(match, this.playerId()) === 'white' ? match.blackPlayerId : match.whitePlayerId;
+  }
+
+  protected lengthAndDate(match: MatchSummary): string {
+    return `${moveCountText(match.moveCount)} · ${dateText(match.endedAt)}`;
   }
 
   private matchesOf(playerId: string): Observable<MatchList> {

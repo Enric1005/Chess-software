@@ -37,13 +37,14 @@ class VerifySessionOperationTest {
     }
 
     @Test
-    void letsASpectatorOnlyRead() {
+    void letsASpectatorOnlyReadSignOutAndDeleteTheAccount() {
         store.add(Session.ofAccount("token-1", new Account("account-1", "eva", Role.SPECTATOR), Optional.empty(), started));
 
         assertThat(verify("Bearer token-1", "GET").headers())
                 .isEqualTo(Map.of("X-Account-Id", "account-1", "X-Player-Id", "", "X-Role", "SPECTATOR"));
         assertThat(verify("Bearer token-1", "POST")).isEqualTo(Operation.Output.forbidden(VerifySessionOperation.spectatorReason));
-        assertThat(verify("Bearer token-1", "DELETE").status()).isEqualTo(403);
+        assertThat(verify("Bearer token-1", "PUT").status()).isEqualTo(403);
+        assertThat(verify("Bearer token-1", "DELETE").status()).isEqualTo(204);
     }
 
     @Test

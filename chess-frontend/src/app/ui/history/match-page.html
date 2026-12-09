@@ -6,6 +6,9 @@
 
 @if (match(); as match) {
   <p class="status">{{ result(match) }}</p>
+  <p class="players">
+    <app-player-name [playerId]="match.whitePlayerId" /> (blancas) contra <app-player-name [playerId]="match.blackPlayerId" /> (negras)
+  </p>
 
   <app-chess-board [fen]="positions()[index()]" [orientation]="orientation()" [lastMove]="lastMove()" />
 

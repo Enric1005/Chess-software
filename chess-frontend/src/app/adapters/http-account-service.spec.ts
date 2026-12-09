@@ -71,17 +71,18 @@ describe('HttpAccountService', () => {
 
     const request = server.expectOne('/api/sessions/token-1');
     expect(request.request.method).toBe('DELETE');
+    expect(request.request.headers.get('Authorization')).toBe('Bearer token-1');
     request.flush(null, { status: 204, statusText: 'No Content' });
 
     await expect(signedOut).resolves.toBeNull();
   });
 
-  it('deletes the account in the name of its owner', async () => {
+  it('deletes the account, leaving its owner to the token', async () => {
     const deleted = firstValueFrom(service.deleteAccount('account-1'), { defaultValue: undefined });
 
     const request = server.expectOne('/api/accounts/account-1');
     expect(request.request.method).toBe('DELETE');
-    expect(request.request.headers.get('X-Account-Id')).toBe('account-1');
+    expect(request.request.headers.has('X-Account-Id')).toBe(false);
     request.flush(null, { status: 204, statusText: 'No Content' });
 
     await deleted;

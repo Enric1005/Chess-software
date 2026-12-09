@@ -8,6 +8,7 @@ import software.ulpgc.chess.architecture.ports.SessionStore;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 public class VerifySessionOperation implements Operation {
     public static final String missingReason = "Entra con tu cuenta o como invitado para continuar";
@@ -16,7 +17,7 @@ public class VerifySessionOperation implements Operation {
     public static final String playerHeader = "X-Player-Id";
     public static final String roleHeader = "X-Role";
     private static final String bearerPrefix = "Bearer ";
-    private static final String readMethod = "GET";
+    private static final Set<String> spectatorMethods = Set.of("GET", "DELETE");
 
     private final SessionStore store;
     private final Clock clock;
@@ -48,7 +49,7 @@ public class VerifySessionOperation implements Operation {
     }
 
     private boolean mayDo(Session session, String method) {
-        return session.role() != Role.SPECTATOR || method.equals(readMethod);
+        return session.role() != Role.SPECTATOR || spectatorMethods.contains(method);
     }
 
     private Map<String, String> identityOf(Session session) {

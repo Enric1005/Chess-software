@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MockMatchService, mockMissingMatchReason } from '../../adapters/mock-match-service';
+import { MockPlayerService } from '../../adapters/mock-player-service';
+import { playerService } from '../../ports/player-service';
 import { matchService } from '../../ports/match-service';
 import { CurrentSession } from '../../session/current-session';
 import { matchWith } from '../../testing/matches';
@@ -10,7 +12,7 @@ describe('MatchPage', () => {
   async function pageOf(gameId: string, viewer: string): Promise<ComponentFixture<MatchPage>> {
     const service = new MockMatchService();
     service.archive(matchWith({}));
-    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: matchService, useValue: service }] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: matchService, useValue: service }, { provide: playerService, useClass: MockPlayerService }] });
     TestBed.inject(CurrentSession).start({ token: 't', accountId: null, playerId: viewer, role: 'PLAYER', expiresAt: null });
     const fixture = TestBed.createComponent(MatchPage);
     fixture.componentRef.setInput('id', gameId);
@@ -35,6 +37,7 @@ describe('MatchPage', () => {
 
     expect(textOf(page, '.status')).toBe('Ganada por jaque mate');
     expect(textOf(page, '.position')).toBe('Posición inicial');
+    expect(textOf(page, '.players')).toContain('ana (blancas) contra luis (negras)');
   });
 
   it('goes through the game move by move', async () => {

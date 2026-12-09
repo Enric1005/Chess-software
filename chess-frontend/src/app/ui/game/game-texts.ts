@@ -32,12 +32,6 @@ export function colorName(color: Color): string {
   return color === 'white' ? 'blancas' : 'negras';
 }
 
-export function playerName(game: Game, color: Color, viewer: Color | null): string {
-  if (color === 'black' && game.blackPlayerId === null) return 'Esperando rival';
-  if (viewer === null) return 'Jugador';
-  return viewer === color ? 'Tú' : 'Rival';
-}
-
 function turnText(turn: Color, viewer: Color | null): string {
   if (viewer === null) return `Mueven las ${colorName(turn)}`;
   return viewer === turn ? 'Te toca mover' : 'Turno de tu rival';

@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MockMatchService } from '../../adapters/mock-match-service';
+import { MockPlayerService } from '../../adapters/mock-player-service';
+import { playerService } from '../../ports/player-service';
 import { Role } from '../../domain/session';
 import { matchService } from '../../ports/match-service';
 import { CurrentSession } from '../../session/current-session';
@@ -11,7 +13,7 @@ import { HistoryPage } from './history-page';
 
 describe('HistoryPage', () => {
   async function pageFor(playerId: string | null, service: MatchService): Promise<ComponentFixture<HistoryPage>> {
-    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: matchService, useValue: service }] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: matchService, useValue: service }, { provide: playerService, useClass: MockPlayerService }] });
     const role: Role = playerId === null ? 'SPECTATOR' : 'PLAYER';
     TestBed.inject(CurrentSession).start({ token: 't', accountId: 'cuenta', playerId, role, expiresAt: null });
     const fixture = TestBed.createComponent(HistoryPage);
@@ -33,7 +35,7 @@ describe('HistoryPage', () => {
     const rows: HTMLElement[] = Array.from(page.nativeElement.querySelectorAll('.match'));
 
     expect(rows.map((row) => row.querySelector('.result')?.textContent)).toEqual(['Tablas por ahogado', 'Perdida por jaque mate']);
-    expect(rows[0].querySelector('.details')?.textContent).toContain('Con blancas · 1 jugada · ');
+    expect(rows[0].querySelector('.details')?.textContent).toContain('Con blancas contra luis · 1 jugada · ');
     expect(rows[1].classList).toContain('lost');
     expect(rows[1].querySelector('a')?.getAttribute('href')).toBe('/history/game-1');
   });

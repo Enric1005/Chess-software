@@ -24,7 +24,13 @@
   }
   @for (room of openRooms().games; track room.id) {
     <article class="room">
-      <span class="creator">{{ roomText(room) }}</span>
+      <span class="creator">
+        @if (isMine(room)) {
+          Tu sala
+        } @else {
+          Sala de <app-player-name [playerId]="room.whitePlayerId" />
+        }
+      </span>
       <span class="time">{{ timeLimitText(room.clock.limitSeconds) }}</span>
       @if (isMine(room) || !canPlay()) {
         <button type="button" (click)="open(room)">{{ isMine(room) ? 'Entrar' : 'Ver' }}</button>
@@ -43,7 +49,9 @@
   <h2>Partidas en juego</h2>
   @for (game of gamesInProgress().games; track game.id) {
     <article class="room">
-      <span class="creator">{{ isMine(game) ? 'Tu partida' : 'Partida en juego' }}</span>
+      <span class="creator">
+        <app-player-name [playerId]="game.whitePlayerId" /> contra <app-player-name [playerId]="game.blackPlayerId ?? ''" />
+      </span>
       <span class="time">{{ timeLimitText(game.clock.limitSeconds) }}</span>
       <button type="button" (click)="open(game)">{{ isMine(game) ? 'Volver' : 'Ver' }}</button>
     </article>

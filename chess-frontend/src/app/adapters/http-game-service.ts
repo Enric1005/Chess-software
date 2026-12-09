@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, timeout } from 'rxjs';
 import { Game, ListedStatus, Move, TimeControl } from '../domain/game';
@@ -19,36 +19,36 @@ export class HttpGameService implements GameService {
 
   createRoom(playerId: string, timeControl: TimeControl): Observable<Game> {
     const params = new HttpParams().set('minutes', timeControl);
-    return this.http.post<Game>(this.gamesUrl, null, { params, headers: playerHeader(playerId) }).pipe(catchError(toReadableError));
+    return this.http.post<Game>(this.gamesUrl, null, { params }).pipe(catchError(toReadableError));
   }
 
   game(gameId: string): Observable<Game> {
     return this.http.get<Game>(this.gameUrl(gameId)).pipe(timeout(readTimeoutMillis), catchError(toReadableError));
   }
 
-  join(gameId: string, playerId: string): Observable<Game> {
-    return this.action(gameId, 'join', playerId, null);
+  join(gameId: string): Observable<Game> {
+    return this.action(gameId, 'join', null);
   }
 
   move(gameId: string, playerId: string, move: Move): Observable<Game> {
-    return this.action(gameId, 'moves', playerId, move);
+    return this.action(gameId, 'moves', move);
   }
 
-  resign(gameId: string, playerId: string): Observable<Game> {
-    return this.action(gameId, 'resign', playerId, null);
+  resign(gameId: string): Observable<Game> {
+    return this.action(gameId, 'resign', null);
   }
 
-  closeRoom(gameId: string, playerId: string): Observable<Game> {
-    return this.action(gameId, 'abandon', playerId, null);
+  closeRoom(gameId: string): Observable<Game> {
+    return this.action(gameId, 'abandon', null);
   }
 
-  claimTimeout(gameId: string, playerId: string): Observable<Game> {
-    return this.action(gameId, 'claim-timeout', playerId, null);
+  claimTimeout(gameId: string): Observable<Game> {
+    return this.action(gameId, 'claim-timeout', null);
   }
 
-  private action(gameId: string, action: string, playerId: string, body: Move | null): Observable<Game> {
+  private action(gameId: string, action: string, body: Move | null): Observable<Game> {
     const url = `${this.gameUrl(gameId)}/${action}`;
-    return this.http.post<Game>(url, body, { headers: playerHeader(playerId) }).pipe(catchError(toReadableError));
+    return this.http.post<Game>(url, body).pipe(catchError(toReadableError));
   }
 
   private gameUrl(gameId: string): string {
@@ -56,6 +56,3 @@ export class HttpGameService implements GameService {
   }
 }
 
-function playerHeader(playerId: string): HttpHeaders {
-  return new HttpHeaders().set('X-Player-Id', playerId);
-}

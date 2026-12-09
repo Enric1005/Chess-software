@@ -1,8 +1,9 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map } from 'rxjs';
 import { Credentials, Registration, Session } from '../domain/session';
 import { AccountService } from '../ports/account-service';
+import { bearer } from '../session/authorization-interceptor';
 import { toReadableError } from './http-errors';
 
 @Injectable()
@@ -25,13 +26,11 @@ export class HttpAccountService implements AccountService {
   }
 
   signOut(token: string): Observable<void> {
-    return this.http.delete<void>(`/api/sessions/${encodeURIComponent(token)}`).pipe(catchError(toReadableError));
+    const headers = { Authorization: bearer(token) };
+    return this.http.delete<void>(`/api/sessions/${encodeURIComponent(token)}`, { headers }).pipe(catchError(toReadableError));
   }
 
   deleteAccount(accountId: string): Observable<void> {
-    const headers = new HttpHeaders().set('X-Account-Id', accountId);
-    return this.http
-      .delete<void>(`/api/accounts/${encodeURIComponent(accountId)}`, { headers })
-      .pipe(catchError(toReadableError));
+    return this.http.delete<void>(`/api/accounts/${encodeURIComponent(accountId)}`).pipe(catchError(toReadableError));
   }
 }

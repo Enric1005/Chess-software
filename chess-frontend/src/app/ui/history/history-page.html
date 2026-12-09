@@ -10,7 +10,9 @@
     <article class="match" [class]="outcome(match)">
       <div>
         <p class="result">{{ result(match) }}</p>
-        <p class="details">{{ details(match) }}</p>
+        <p class="details">
+          {{ side(match) }} contra <app-player-name [playerId]="rivalOf(match)" /> · {{ lengthAndDate(match) }}
+        </p>
       </div>
       <a [routerLink]="['/history', match.gameId]">Ver</a>
     </article>

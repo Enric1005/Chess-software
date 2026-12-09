@@ -1,4 +1,10 @@
 <div class="player" [class.turn]="hasTurn()">
-  <span>{{ name() }} ({{ colorName() }})</span>
+  <span>
+    @if (playerId(); as playerId) {
+      <app-player-name [playerId]="playerId" /> ({{ sideText() }})
+    } @else {
+      Esperando rival ({{ sideText() }})
+    }
+  </span>
   <span class="clock">{{ clock() }}</span>
 </div>

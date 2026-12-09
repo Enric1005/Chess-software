@@ -8,12 +8,13 @@ import { canPlay } from '../../domain/session';
 import { CurrentSession } from '../../session/current-session';
 import { CreateRoom } from '../../use-cases/create-room';
 import { GameActions } from '../../use-cases/game-actions';
+import { PlayerName } from '../player-name/player-name';
 import { ListGames, noGamesYet } from '../../use-cases/list-games';
 import { timeLimitText } from '../time-texts';
 
 @Component({
   selector: 'app-rooms-page',
-  imports: [FormsModule],
+  imports: [FormsModule, PlayerName],
   templateUrl: './rooms-page.html',
   styleUrl: './rooms-page.css',
 })
@@ -49,11 +50,6 @@ export class RoomsPage {
   protected isMine(game: Game): boolean {
     const playerId = this.current.playerId();
     return game.whitePlayerId === playerId || game.blackPlayerId === playerId;
-  }
-
-  protected roomText(room: Game): string {
-    if (this.isMine(room)) return 'Tu sala';
-    return this.canPlay() ? 'Un rival te espera' : 'Esperando rival';
   }
 
   private sessionCanPlay(): boolean {

@@ -7,11 +7,12 @@ import { Match, colorIn, positionsOf } from '../../domain/match';
 import { CurrentSession } from '../../session/current-session';
 import { ReplayMatch } from '../../use-cases/replay-match';
 import { ChessBoard } from '../board/chess-board';
+import { PlayerName } from '../player-name/player-name';
 import { positionText, resultText } from './match-texts';
 
 @Component({
   selector: 'app-match-page',
-  imports: [RouterLink, ChessBoard],
+  imports: [RouterLink, ChessBoard, PlayerName],
   templateUrl: './match-page.html',
   styleUrl: './match-page.css',
 })
