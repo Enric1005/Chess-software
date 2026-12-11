@@ -43,7 +43,31 @@ export interface Game {
   readonly fen: string;
   readonly moves: readonly Move[];
   readonly clock: GameClock;
+  readonly name: string | null;
+  readonly code: string | null;
   readonly version: number;
+}
+
+export interface RoomOptions {
+  readonly name: string;
+  readonly isPrivate: boolean;
+}
+
+export const maxRoomNameLength = 30;
+
+export const longRoomNameReason = `El nombre de la sala puede tener como mucho ${maxRoomNameLength} caracteres`;
+
+export function roomNameOf(options: RoomOptions): string | null {
+  const name = options.name.trim();
+  return name.length === 0 ? null : name;
+}
+
+export function isRoomNameTooLong(options: RoomOptions): boolean {
+  return [...(roomNameOf(options) ?? '')].length > maxRoomNameLength;
+}
+
+export function isPrivateRoomOf(game: Game, playerId: string): boolean {
+  return game.status === 'WAITING' && game.code !== null && game.whitePlayerId === playerId;
 }
 
 export function limitSecondsOf(timeControl: TimeControl): number | null {

@@ -1,3 +1,4 @@
+import { publicRoom } from '../testing/games';
 import { TestBed } from '@angular/core/testing';
 import { Subject, firstValueFrom, lastValueFrom, throwError } from 'rxjs';
 import { MockGameService } from '../adapters/mock-game-service';
@@ -13,7 +14,7 @@ describe('WatchGame', () => {
 
   it('shows the game as soon as it starts', async () => {
     const service = new MockGameService();
-    const room = await firstValueFrom(service.createRoom('ana', '10'));
+    const room = await firstValueFrom(service.createRoom('ana', '10', publicRoom));
 
     const update = await firstValueFrom(watchWith(service).watch(room.id, new Subject<void>()));
 
@@ -23,7 +24,7 @@ describe('WatchGame', () => {
 
   it('loads the game again when asked to refresh', async () => {
     const service = new MockGameService();
-    const room = await firstValueFrom(service.createRoom('ana', '10'));
+    const room = await firstValueFrom(service.createRoom('ana', '10', publicRoom));
     const refreshes = new Subject<void>();
     const updates: GameUpdate[] = [];
     const subscription = watchWith(service).watch(room.id, refreshes).subscribe((update) => updates.push(update));
@@ -47,7 +48,7 @@ describe('WatchGame', () => {
 
   it('keeps the last game and the moment it was read when a later load fails', async () => {
     const service = new MockGameService();
-    const room = await firstValueFrom(service.createRoom('ana', '10'));
+    const room = await firstValueFrom(service.createRoom('ana', '10', publicRoom));
     const refreshes = new Subject<void>();
     const updates: GameUpdate[] = [];
     const subscription = watchWith(service).watch(room.id, refreshes).subscribe((update) => updates.push(update));
@@ -67,7 +68,7 @@ describe('WatchGame', () => {
 
   it('stops asking once it has shown the finished game', async () => {
     const service = new MockGameService();
-    const room = await firstValueFrom(service.createRoom('ana', '10'));
+    const room = await firstValueFrom(service.createRoom('ana', '10', publicRoom));
     await firstValueFrom(service.resign(room.id));
     const loads = vi.spyOn(service, 'game');
 

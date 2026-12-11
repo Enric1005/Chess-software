@@ -34,6 +34,15 @@ public class FileGameStore implements GameStore {
     }
 
     @Override
+    public Optional<String> loadByCode(String code) {
+        Optional<String> wanted = Optional.of(code);
+        for (String json : loadAll()) {
+            if (deserializer.deserialize(json).room().code().equals(wanted)) return Optional.of(json);
+        }
+        return Optional.empty();
+    }
+
+    @Override
     public List<String> loadAll() {
         return unchecked(() -> readAll(gameFiles()));
     }

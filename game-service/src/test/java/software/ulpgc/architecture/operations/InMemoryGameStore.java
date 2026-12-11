@@ -21,6 +21,14 @@ public class InMemoryGameStore implements GameStore {
     }
 
     @Override
+    public Optional<String> loadByCode(String code) {
+        for (Game game : games.values()) {
+            if (game.room().code().equals(Optional.of(code))) return Optional.of(jsons.get(game.id()));
+        }
+        return Optional.empty();
+    }
+
+    @Override
     public List<String> loadAll() {
         return new ArrayList<>(jsons.values());
     }

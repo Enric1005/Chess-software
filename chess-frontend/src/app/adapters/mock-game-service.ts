@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { Game, GameClock, GameStatus, ListedStatus, Move, TimeControl, limitSecondsOf } from '../domain/game';
+import { Game, GameClock, GameStatus, ListedStatus, Move, RoomOptions, TimeControl, limitSecondsOf, roomNameOf } from '../domain/game';
 import { initialFen } from '../domain/board';
 import { GameService } from '../ports/game-service';
 import { afterMove } from './mock-board';
 
 export const mockMissingGameReason = 'La partida no existe';
+export const mockUnknownCodeReason = 'No hay ninguna sala con ese código';
 
 const millisPerSecond = 1000;
 
@@ -15,10 +16,10 @@ export class MockGameService implements GameService {
   private createdCount = 0;
 
   games(status: ListedStatus): Observable<Game[]> {
-    return of(this.stored.filter((game) => game.status === status));
+    return of(this.stored.filter((game) => game.status === status && !isHiddenRoom(game)));
   }
 
-  createRoom(playerId: string, timeControl: TimeControl): Observable<Game> {
+  createRoom(playerId: string, timeControl: TimeControl, room: RoomOptions): Observable<Game> {
     this.createdCount++;
     const game: Game = {
       id: `mock-game-${this.createdCount}`,
@@ -28,6 +29,8 @@ export class MockGameService implements GameService {
       fen: initialFen,
       moves: [],
       clock: clockFor(timeControl),
+      name: roomNameOf(room),
+      code: room.isPrivate ? `MOCK${String(this.createdCount).padStart(2, '0')}` : null,
       version: 0,
     };
     this.stored = [game, ...this.stored];
@@ -42,6 +45,12 @@ export class MockGameService implements GameService {
 
   join(gameId: string, playerId: string): Observable<Game> {
     return this.change(gameId, (game) => ({ ...game, blackPlayerId: playerId, status: 'IN_PROGRESS' }));
+  }
+
+  joinByCode(code: string, playerId: string): Observable<Game> {
+    const room = this.stored.find((game) => game.code === code);
+    if (!room) return throwError(() => new Error(mockUnknownCodeReason));
+    return this.join(room.id, playerId);
   }
 
   move(gameId: string, playerId: string, move: Move): Observable<Game> {
@@ -75,6 +84,10 @@ export class MockGameService implements GameService {
   private find(gameId: string): Game | undefined {
     return this.stored.find((game) => game.id === gameId);
   }
+}
+
+function isHiddenRoom(game: Game): boolean {
+  return game.status === 'WAITING' && game.code !== null;
 }
 
 function ended(game: Game, status: GameStatus): Game {

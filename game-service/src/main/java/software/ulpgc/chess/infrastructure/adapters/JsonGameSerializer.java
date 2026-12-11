@@ -39,6 +39,8 @@ public class JsonGameSerializer implements GameSerializer {
         json.addProperty("whitePlayerId", game.whitePlayerId());
         json.addProperty("blackPlayerId", game.blackPlayerId().orElse(null));
         json.addProperty("status", game.status().name());
+        json.addProperty("name", game.room().name().orElse(null));
+        json.addProperty("code", game.room().code().orElse(null));
         json.addProperty("fen", positionSerializer.serialize(game.position()));
         json.add("moves", movesOf(game.moves()));
         json.add("clock", clockOf(game.clock()));

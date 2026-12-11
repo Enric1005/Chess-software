@@ -22,9 +22,11 @@ public class GameRepository {
     }
 
     public Optional<Game> find(String id) {
-        Optional<String> json = store.load(id);
-        if (json.isEmpty()) return Optional.empty();
-        return Optional.of(deserializer.deserialize(json.get()));
+        return deserialized(store.load(id));
+    }
+
+    public Optional<Game> findByCode(String code) {
+        return deserialized(store.loadByCode(code));
     }
 
     public List<Game> findAll() {
@@ -39,6 +41,11 @@ public class GameRepository {
         String json = serializer.serialize(game);
         store.save(game, json);
         return json;
+    }
+
+    private Optional<Game> deserialized(Optional<String> json) {
+        if (json.isEmpty()) return Optional.empty();
+        return Optional.of(deserializer.deserialize(json.get()));
     }
 
     private List<Game> deserialized(List<String> jsons) {

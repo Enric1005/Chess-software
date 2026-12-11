@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 public record Game(String id, String whitePlayerId, Optional<String> blackPlayerId, GameStatus status,
-                   Position position, List<Move> moves, GameClock clock, int version) {
+                   Position position, List<Move> moves, GameClock clock, Room room, int version) {
 
     public Game {
         moves = List.copyOf(moves);
@@ -19,28 +19,36 @@ public record Game(String id, String whitePlayerId, Optional<String> blackPlayer
     }
 
     public static Game waiting(String id, String whitePlayerId, GameClock clock) {
-        return new Game(id, whitePlayerId, Optional.empty(), GameStatus.WAITING, Position.initial(), List.of(), clock, 0);
+        return waiting(id, whitePlayerId, clock, Room.unnamedPublic());
+    }
+
+    public static Game waiting(String id, String whitePlayerId, GameClock clock, Room room) {
+        return new Game(id, whitePlayerId, Optional.empty(), GameStatus.WAITING, Position.initial(), List.of(), clock, room, 0);
     }
 
     public Game joinedBy(String blackPlayerId, Instant now) {
         return new Game(id, whitePlayerId, Optional.of(blackPlayerId), GameStatus.IN_PROGRESS, position, moves,
-                clock.startedAt(now), version + 1);
+                clock.startedAt(now), room, version + 1);
     }
 
     public Game after(Move move, GameStatus newStatus, Instant now) {
         List<Move> played = new ArrayList<>(moves);
         played.add(move);
         return new Game(id, whitePlayerId, blackPlayerId, newStatus, position.after(move), played,
-                clock.afterMoveBy(sideToMove(), now), version + 1);
+                clock.afterMoveBy(sideToMove(), now), room, version + 1);
     }
 
     public Game endedAs(GameStatus finalStatus) {
-        return new Game(id, whitePlayerId, blackPlayerId, finalStatus, position, moves, clock, version + 1);
+        return new Game(id, whitePlayerId, blackPlayerId, finalStatus, position, moves, clock, room, version + 1);
     }
 
     public Game clockReadAt(Instant now) {
         if (status != GameStatus.IN_PROGRESS) return this;
-        return new Game(id, whitePlayerId, blackPlayerId, status, position, moves, clock.readAt(sideToMove(), now), version);
+        return new Game(id, whitePlayerId, blackPlayerId, status, position, moves, clock.readAt(sideToMove(), now), room, version);
+    }
+
+    public boolean isHiddenFrom(String playerId) {
+        return status == GameStatus.WAITING && room.isPrivate() && !whitePlayerId.equals(playerId);
     }
 
     public Color sideToMove() {

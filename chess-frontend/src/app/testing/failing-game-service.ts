@@ -8,6 +8,7 @@ export function failingGameService(reason: string): GameService {
     createRoom: fail,
     game: fail,
     join: fail,
+    joinByCode: fail,
     move: fail,
     resign: fail,
     closeRoom: fail,

@@ -8,6 +8,7 @@ import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.GameClock;
 import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.Move;
+import software.ulpgc.chess.architecture.model.Room;
 import software.ulpgc.chess.architecture.model.board.Piece;
 import software.ulpgc.chess.architecture.model.board.Square;
 import software.ulpgc.chess.architecture.ports.GameDeserializer;
@@ -37,6 +38,7 @@ public class JsonGameDeserializer implements GameDeserializer {
                 positionDeserializer.deserialize(json.get("fen").getAsString()),
                 movesOf(json.getAsJsonArray("moves")),
                 clockOf(json.getAsJsonObject("clock")),
+                new Room(optionalString(json, "name"), optionalString(json, "code")),
                 json.get("version").getAsInt());
     }
 

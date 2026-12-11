@@ -12,7 +12,9 @@ import software.ulpgc.chess.architecture.operations.CreateGameOperation;
 import software.ulpgc.chess.architecture.operations.HealthOperation;
 import software.ulpgc.chess.architecture.operations.support.GameEvents;
 import software.ulpgc.chess.architecture.operations.support.GameRepository;
+import software.ulpgc.chess.architecture.operations.JoinByCodeOperation;
 import software.ulpgc.chess.architecture.operations.JoinGameOperation;
+import software.ulpgc.chess.architecture.operations.support.GameEntry;
 import software.ulpgc.chess.architecture.operations.MoveOperation;
 import software.ulpgc.chess.architecture.operations.ListGamesOperation;
 import software.ulpgc.chess.architecture.operations.ResignOperation;
@@ -40,6 +42,7 @@ import software.ulpgc.chess.infrastructure.adapters.JsonMoveDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.JsonlEventPublisher;
 import software.ulpgc.chess.infrastructure.adapters.MatchArchiveListener;
 import software.ulpgc.chess.infrastructure.adapters.SystemClock;
+import software.ulpgc.chess.infrastructure.adapters.RandomRoomCodeGenerator;
 import software.ulpgc.chess.infrastructure.adapters.UuidIdGenerator;
 import software.ulpgc.chess.infrastructure.adapters.http.HttpMatchArchive;
 import software.ulpgc.chess.infrastructure.adapters.http.JsonMatchWriter;
@@ -77,10 +80,12 @@ public class Main {
         StatusEvaluator statusEvaluator = ChessRules.statusEvaluator();
 
         config.routes.get("/health", context -> execute(context, new HealthOperation()));
-        config.routes.post("/games", context -> execute(context, new CreateGameOperation(games, idGenerator, gameEvents)));
+        config.routes.post("/games", context -> execute(context, new CreateGameOperation(games, idGenerator, new RandomRoomCodeGenerator(), gameEvents)));
         config.routes.get("/games", context -> execute(context, new ListGamesOperation(games, serializer)));
         config.routes.get("/games/{id}", context -> execute(context, new RetrieveGameOperation(games, serializer, clock)));
-        config.routes.post("/games/{id}/join", context -> execute(context, new JoinGameOperation(games, clock, gameEvents)));
+        GameEntry entry = new GameEntry(games, clock, gameEvents);
+        config.routes.post("/games/join-by-code", context -> execute(context, new JoinByCodeOperation(games, entry)));
+        config.routes.post("/games/{id}/join", context -> execute(context, new JoinGameOperation(games, entry)));
         config.routes.post("/games/{id}/moves", context -> execute(context,
                 new MoveOperation(games, new JsonMoveDeserializer(), validator, statusEvaluator, gameEvents, clock)));
         config.routes.post("/games/{id}/resign", context -> execute(context, new ResignOperation(games, gameEvents)));

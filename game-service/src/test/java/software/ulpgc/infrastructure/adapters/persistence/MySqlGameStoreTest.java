@@ -1,5 +1,8 @@
 package software.ulpgc.infrastructure.adapters.persistence;
 
+import java.util.Optional;
+import software.ulpgc.chess.architecture.model.GameClock;
+import software.ulpgc.chess.architecture.model.Room;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -84,5 +87,15 @@ class MySqlGameStoreTest {
 
     private void saveIn(GameStore target, Game game) {
         target.save(game, serializer.serialize(game));
+    }
+
+    @Test
+    void findsARoomByItsCode() {
+        String code = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+        Game privateRoom = Game.waiting(UUID.randomUUID().toString(), "white-1", GameClock.unlimited(), new Room(Optional.of("Sala"), Optional.of(code)));
+        saveIn(store, privateRoom);
+
+        assertThat(store.loadByCode(code)).contains(serializer.serialize(privateRoom));
+        assertThat(store.loadByCode("------")).isEmpty();
     }
 }

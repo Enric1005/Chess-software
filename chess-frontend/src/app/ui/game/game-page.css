@@ -8,6 +8,20 @@
   margin: 0;
 }
 
+.room-name {
+  margin: 0;
+}
+
+.room-code {
+  margin: 0;
+}
+
+.room-code strong {
+  font-family: monospace;
+  font-size: 1.2rem;
+  letter-spacing: 0.15rem;
+}
+
 .failure {
   color: #b00020;
 }

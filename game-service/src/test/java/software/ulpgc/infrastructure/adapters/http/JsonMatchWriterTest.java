@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.Game;
+import software.ulpgc.chess.architecture.model.Room;
 import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.board.Piece;
@@ -62,7 +63,7 @@ class JsonMatchWriterTest {
     void writesThePromotedPieceInCapitals() {
         Game promoted = new Game("game-1", "white-1", Optional.of("black-1"), GameStatus.IN_PROGRESS,
                 started.position(), java.util.List.of(new Move(Square.of("e2"), Square.of("e4"), Optional.of(Piece.fromSymbol('q')))),
-                started.clock(), 1);
+                started.clock(), Room.unnamedPublic(), 1);
 
         JsonObject move = writer.write(promoted, Optional.empty(), now).getAsJsonArray("moves").get(0).getAsJsonObject();
 

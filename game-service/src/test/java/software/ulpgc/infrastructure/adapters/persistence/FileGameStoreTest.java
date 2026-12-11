@@ -1,5 +1,8 @@
 package software.ulpgc.infrastructure.adapters.persistence;
 
+import java.util.Optional;
+import software.ulpgc.chess.architecture.model.GameClock;
+import software.ulpgc.chess.architecture.model.Room;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.architecture.operations.GameJson;
@@ -73,5 +76,16 @@ class FileGameStoreTest {
 
     private GameStore storeIn(File folder) {
         return new FileGameStore(folder, GameJson.deserializer());
+    }
+
+    @Test
+    void findsARoomByItsCode() {
+        GameStore store = storeIn(root);
+        Game privateRoom = Game.waiting("5a6b7c8d-game", "white-3", GameClock.unlimited(), new Room(Optional.empty(), Optional.of("K7P2QX")));
+        store.save(waiting, serializer.serialize(waiting));
+        store.save(privateRoom, serializer.serialize(privateRoom));
+
+        assertThat(store.loadByCode("K7P2QX")).contains(serializer.serialize(privateRoom));
+        assertThat(store.loadByCode("ZZZZZZ")).isEmpty();
     }
 }

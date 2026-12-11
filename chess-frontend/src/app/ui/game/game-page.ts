@@ -3,7 +3,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Observable, Subject, interval, map, switchMap } from 'rxjs';
 import { needsPromotion } from '../../domain/board';
-import { Color, Game, Move, PromotionPiece, colorOf, opponentOf } from '../../domain/game';
+import { Color, Game, Move, PromotionPiece, colorOf, isPrivateRoomOf, opponentOf } from '../../domain/game';
 import { CurrentSession } from '../../session/current-session';
 import { GameActions } from '../../use-cases/game-actions';
 import { WatchGame, noGameYet } from '../../use-cases/watch-game';
@@ -43,6 +43,10 @@ export class GamePage {
   protected readonly orientation = computed<Color>(() => this.myColor() ?? 'white');
   protected readonly rivalColor = computed(() => opponentOf(this.orientation()));
   protected readonly lastMove = computed(() => this.game()?.moves.at(-1) ?? null);
+
+  protected isMyPrivateRoom(game: Game): boolean {
+    return isPrivateRoomOf(game, this.playerId());
+  }
 
   protected status(game: Game): string {
     return statusText(game, this.myColor());

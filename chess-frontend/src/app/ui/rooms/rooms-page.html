@@ -7,7 +7,26 @@
         <option [value]="option">{{ timeLimitText(limitSecondsOf(option)) }}</option>
       }
     </select>
+    <label for="room-name">Nombre de la sala (opcional)</label>
+    <input
+      id="room-name"
+      type="text"
+      [maxlength]="maxRoomNameLength"
+      [ngModel]="roomName()"
+      (ngModelChange)="roomName.set($event)"
+    />
+    <label class="private">
+      <input type="checkbox" [ngModel]="isPrivate()" (ngModelChange)="isPrivate.set($event)" />
+      Sala privada: no sale en la lista y tu rival entra con un código
+    </label>
     <button type="button" (click)="create()">Crear sala</button>
+  </section>
+
+  <section class="join-code">
+    <h2>Unirse con código</h2>
+    <label for="room-code">Código de la sala</label>
+    <input id="room-code" type="text" maxlength="6" [ngModel]="code()" (ngModelChange)="code.set($event)" />
+    <button type="button" (click)="joinByCode()">Unirse</button>
   </section>
 } @else {
   <p class="hint">Como espectador puedes ver las partidas, pero no jugarlas.</p>
@@ -25,6 +44,9 @@
   @for (room of openRooms().games; track room.id) {
     <article class="room">
       <span class="creator">
+        @if (room.name; as name) {
+          <strong class="name">{{ name }}</strong> ·
+        }
         @if (isMine(room)) {
           Tu sala
         } @else {

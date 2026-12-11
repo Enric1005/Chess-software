@@ -18,6 +18,16 @@ section {
   border-radius: 4px;
 }
 
+.private {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+#room-code {
+  text-transform: uppercase;
+}
+
 .failure {
   color: #b00020;
 }

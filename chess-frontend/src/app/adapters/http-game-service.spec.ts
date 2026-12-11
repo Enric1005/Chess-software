@@ -1,3 +1,4 @@
+import { publicRoom } from '../testing/games';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -34,7 +35,7 @@ describe('HttpGameService', () => {
   });
 
   it('creates a room with the time, leaving the player to the token', async () => {
-    const room = firstValueFrom(service.createRoom('ana', '5'));
+    const room = firstValueFrom(service.createRoom('ana', '5', publicRoom));
 
     const request = server.expectOne('/api/games?minutes=5');
     expect(request.request.method).toBe('POST');
@@ -45,7 +46,7 @@ describe('HttpGameService', () => {
   });
 
   it('passes on the reason the server gives', async () => {
-    const room = firstValueFrom(service.createRoom('ana', '5'));
+    const room = firstValueFrom(service.createRoom('ana', '5', publicRoom));
 
     server.expectOne('/api/games?minutes=5').flush('Tiempo no válido', { status: 400, statusText: 'Bad Request' });
 
@@ -113,5 +114,23 @@ describe('HttpGameService', () => {
     }
 
     expect(await Promise.all(actions)).toHaveLength(4);
+  });
+
+  it('creates a private room with its name', async () => {
+    const room = firstValueFrom(service.createRoom('ana', '10', { name: ' Sala de Ana ', isPrivate: true }));
+
+    server.expectOne('/api/games?private=true&name=Sala%20de%20Ana&minutes=10').flush({ id: 'game-1' });
+
+    expect((await room).id).toBe('game-1');
+  });
+
+  it('joins a room by its code', async () => {
+    const game = firstValueFrom(service.joinByCode('K7P2QX'));
+
+    const request = server.expectOne('/api/games/join-by-code?code=K7P2QX');
+    expect(request.request.method).toBe('POST');
+    request.flush({ id: 'game-1' });
+
+    expect((await game).id).toBe('game-1');
   });
 });

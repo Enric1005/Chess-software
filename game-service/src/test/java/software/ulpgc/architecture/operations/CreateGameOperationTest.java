@@ -1,5 +1,10 @@
 package software.ulpgc.architecture.operations;
 
+import java.util.Iterator;
+import java.util.Optional;
+import software.ulpgc.chess.architecture.operations.support.GameRepository;
+import software.ulpgc.chess.architecture.model.GameClock;
+import software.ulpgc.chess.architecture.model.Room;
 import java.util.Map;
 import java.util.List;
 import java.time.Duration;
@@ -20,7 +25,8 @@ class CreateGameOperationTest {
 
     private final GameStore store = new InMemoryGameStore();
     private final RecordingEventPublisher events = new RecordingEventPublisher();
-    private final Operation create = new CreateGameOperation(GameJson.repository(store), () -> "game-1", TestGameEvents.recordingInto(events, new RecordingMatchArchive(), () -> now));
+    private final Iterator<String> codes = List.of("AAAAAA", "BBBBBB").iterator();
+    private final Operation create = new CreateGameOperation(GameJson.repository(store), () -> "game-1", codes::next, TestGameEvents.recordingInto(events, new RecordingMatchArchive(), () -> now));
 
     @Test
     void createsAWaitingGameWithTheCallerAsWhite() {
@@ -78,7 +84,64 @@ class CreateGameOperationTest {
     }
 
     private Game created(FakeInput input) {
-        Operation fresh = new CreateGameOperation(GameJson.repository(new InMemoryGameStore()), () -> "game-1", TestGameEvents.recordingInto(events, new RecordingMatchArchive(), () -> now));
+        Operation fresh = new CreateGameOperation(GameJson.repository(new InMemoryGameStore()), () -> "game-1", () -> "AAAAAA", TestGameEvents.recordingInto(events, new RecordingMatchArchive(), () -> now));
         return GameJson.deserializer().deserialize(fresh.execute(input).body());
+    }
+
+    @Test
+    void createsARoomWithItsNameWithoutSurroundingSpaces() {
+        Operation.Output output = create.execute(withParams(Map.of("name", "  Sala de Ana  ")));
+
+        Game game = GameJson.deserializer().deserialize(output.body());
+        assertThat(output.status()).isEqualTo(201);
+        assertThat(game.room()).isEqualTo(new Room(Optional.of("Sala de Ana"), Optional.empty()));
+    }
+
+    @Test
+    void treatsABlankNameAsNoName() {
+        Operation.Output output = create.execute(withParams(Map.of("name", "   ")));
+
+        assertThat(GameJson.deserializer().deserialize(output.body()).room()).isEqualTo(Room.unnamedPublic());
+    }
+
+    @Test
+    void rejectsANameLongerThanThirtyCharacters() {
+        Operation.Output output = create.execute(withParams(Map.of("name", "x".repeat(31))));
+
+        assertThat(output).isEqualTo(Operation.Output.badRequest(CreateGameOperation.longNameReason));
+        assertThat(store.load("game-1")).isEmpty();
+        assertThat(events.published()).isEmpty();
+    }
+
+    @Test
+    void acceptsANameOfThirtyCharacters() {
+        assertThat(create.execute(withParams(Map.of("name", "ñ".repeat(30)))).status()).isEqualTo(201);
+    }
+
+    @Test
+    void givesAPrivateRoomACode() {
+        Operation.Output output = create.execute(withParams(Map.of("private", "true")));
+
+        assertThat(GameJson.deserializer().deserialize(output.body()).room().code()).contains("AAAAAA");
+    }
+
+    @Test
+    void picksAnotherCodeWhenTheGeneratedOneIsTaken() {
+        GameRepository games = GameJson.repository(store);
+        games.save(Game.waiting("game-0", "player-0", GameClock.unlimited(), new Room(Optional.empty(), Optional.of("AAAAAA"))));
+
+        Operation.Output output = create.execute(withParams(Map.of("private", "true")));
+
+        assertThat(GameJson.deserializer().deserialize(output.body()).room().code()).contains("BBBBBB");
+    }
+
+    @Test
+    void rejectsAnUnknownVisibility() {
+        assertThat(create.execute(withParams(Map.of("private", "maybe"))))
+                .isEqualTo(Operation.Output.badRequest(CreateGameOperation.invalidVisibilityReason));
+    }
+
+    private FakeInput withParams(Map<String, String> params) {
+        return new FakeInput("", Map.of(), params, Map.of(PlayerHeader.name, "player-1"));
     }
 }

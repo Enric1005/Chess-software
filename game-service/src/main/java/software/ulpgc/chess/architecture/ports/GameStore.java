@@ -9,6 +9,8 @@ import java.util.Optional;
 public interface GameStore {
     Optional<String> load(String id);
 
+    Optional<String> loadByCode(String code);
+
     List<String> loadAll();
 
     List<String> loadIn(GameStatus status);

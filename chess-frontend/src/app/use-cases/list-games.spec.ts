@@ -1,3 +1,4 @@
+import { publicRoom } from '../testing/games';
 import { TestBed } from '@angular/core/testing';
 import { Subject, firstValueFrom, throwError } from 'rxjs';
 import { MockGameService } from '../adapters/mock-game-service';
@@ -13,7 +14,7 @@ describe('ListGames', () => {
 
   it('shows the rooms waiting for a rival as soon as it starts', async () => {
     const service = new MockGameService();
-    await firstValueFrom(service.createRoom('ana', '10'));
+    await firstValueFrom(service.createRoom('ana', '10', publicRoom));
 
     const openRooms = await firstValueFrom(listWith(service).watch('WAITING', new Subject<void>()));
 
@@ -28,7 +29,7 @@ describe('ListGames', () => {
     const subscription = listWith(service).watch('WAITING', refreshes).subscribe((openRooms) => loads.push(openRooms));
     await vi.waitFor(() => expect(loads).toHaveLength(1));
 
-    await firstValueFrom(service.createRoom('luis', '3'));
+    await firstValueFrom(service.createRoom('luis', '3', publicRoom));
     refreshes.next();
     await vi.waitFor(() => expect(loads).toHaveLength(2));
     subscription.unsubscribe();
@@ -45,7 +46,7 @@ describe('ListGames', () => {
 
   it('keeps the last rooms when a later load fails', async () => {
     const service = new MockGameService();
-    await firstValueFrom(service.createRoom('ana', '10'));
+    await firstValueFrom(service.createRoom('ana', '10', publicRoom));
     const refreshes = new Subject<void>();
     const loads: GameList[] = [];
     const subscription = listWith(service).watch('WAITING', refreshes).subscribe((openRooms) => loads.push(openRooms));
@@ -64,9 +65,9 @@ describe('ListGames', () => {
 
   it('lists the games being played apart from the rooms', async () => {
     const service = new MockGameService();
-    const room = await firstValueFrom(service.createRoom('ana', '10'));
+    const room = await firstValueFrom(service.createRoom('ana', '10', publicRoom));
     await firstValueFrom(service.join(room.id, 'luis'));
-    await firstValueFrom(service.createRoom('eva', '5'));
+    await firstValueFrom(service.createRoom('eva', '5', publicRoom));
 
     const playing = await firstValueFrom(listWith(service).watch('IN_PROGRESS', new Subject<void>()));
 

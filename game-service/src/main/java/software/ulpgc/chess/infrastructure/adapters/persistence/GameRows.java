@@ -18,6 +18,8 @@ final class GameRows {
                 game.whitePlayerId(),
                 game.blackPlayerId().orElse(null),
                 game.status().name(),
+                game.room().name().orElse(null),
+                game.room().code().orElse(null),
                 json,
                 game.version(),
                 game.id()};

@@ -4,6 +4,7 @@ import { Game, Move } from '../domain/game';
 import { gameService } from '../ports/game-service';
 
 export const unknownPlayerReason = 'Solo los jugadores pueden jugar. Entra con una cuenta de jugador o como invitado.';
+export const missingCodeReason = 'Escribe el código de la sala';
 
 @Injectable({ providedIn: 'root' })
 export class GameActions {
@@ -11,6 +12,12 @@ export class GameActions {
 
   join(gameId: string, playerId: string): Observable<Game> {
     return this.asPlayer(playerId, (player) => this.games.join(gameId, player));
+  }
+
+  joinByCode(code: string, playerId: string): Observable<Game> {
+    const cleanCode = code.trim().toUpperCase();
+    if (cleanCode.length === 0) return throwError(() => new Error(missingCodeReason));
+    return this.asPlayer(playerId, (player) => this.games.joinByCode(cleanCode, player));
   }
 
   move(gameId: string, playerId: string, move: Move): Observable<Game> {

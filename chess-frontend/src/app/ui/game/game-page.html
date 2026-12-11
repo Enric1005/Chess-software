@@ -5,7 +5,13 @@
 }
 
 @if (game(); as game) {
+  @if (game.name; as name) {
+    <h2 class="room-name">{{ name }}</h2>
+  }
   <p class="status">{{ status(game) }}</p>
+  @if (isMyPrivateRoom(game)) {
+    <p class="room-code">Sala privada. Pásale este código a tu rival: <strong>{{ game.code }}</strong></p>
+  }
 
   <app-player-bar [game]="game" [color]="rivalColor()" [viewer]="myColor()" [millisSinceRead]="millisSinceRead()" />
 

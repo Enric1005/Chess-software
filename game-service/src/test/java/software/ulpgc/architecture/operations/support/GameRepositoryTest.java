@@ -1,5 +1,8 @@
 package software.ulpgc.architecture.operations.support;
 
+import java.util.Optional;
+import software.ulpgc.chess.architecture.model.GameClock;
+import software.ulpgc.chess.architecture.model.Room;
 import software.ulpgc.architecture.operations.InMemoryGameStore;
 import software.ulpgc.architecture.operations.GameJson;
 import org.junit.jupiter.api.Test;
@@ -57,5 +60,15 @@ class GameRepositoryTest {
         assertThatThrownBy(() -> games.save(waiting.joinedBy("black-2", Instant.parse("2026-12-01T12:00:01Z"))))
                 .isInstanceOf(ConcurrentGameUpdateException.class);
         assertThat(games.find("game-1").get().blackPlayerId()).contains("black-1");
+    }
+
+    @Test
+    void findsAGameByTheCodeOfItsRoom() {
+        GameRepository codes = GameJson.repository(new InMemoryGameStore());
+        Game privateRoom = Game.waiting("game-9", "white-1", GameClock.unlimited(), new Room(Optional.empty(), Optional.of("K7P2QX")));
+        codes.save(privateRoom);
+
+        assertThat(codes.findByCode("K7P2QX")).contains(privateRoom);
+        assertThat(codes.findByCode("ZZZZZZ")).isEmpty();
     }
 }

@@ -1,9 +1,12 @@
 package software.ulpgc.architecture.operations;
 
+import software.ulpgc.chess.architecture.model.GameClock;
+import software.ulpgc.chess.architecture.model.Room;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.events.PlayerJoined;
+import software.ulpgc.chess.architecture.operations.support.GameEntry;
 import software.ulpgc.chess.architecture.operations.support.GameRepository;
 import software.ulpgc.chess.architecture.operations.JoinGameOperation;
 import software.ulpgc.chess.architecture.operations.support.PlayerHeader;
@@ -20,7 +23,7 @@ class JoinGameOperationTest {
 
     private final GameRepository games = GameJson.repository(new InMemoryGameStore());
     private final RecordingEventPublisher events = new RecordingEventPublisher();
-    private final Operation join = new JoinGameOperation(games, () -> now, TestGameEvents.recordingInto(events, new RecordingMatchArchive(), () -> now));
+    private final Operation join = new JoinGameOperation(games, new GameEntry(games, () -> now, TestGameEvents.recordingInto(events, new RecordingMatchArchive(), () -> now)));
 
     @Test
     void secondPlayerJoinsWithBlackAndTheGameStarts() {
@@ -50,7 +53,7 @@ class JoinGameOperationTest {
         games.save(Game.waiting("game-1", "white-1"));
 
         assertThat(join.execute(FakeInput.forGame("game-1", "white-1", "")))
-                .isEqualTo(Operation.Output.badRequest(JoinGameOperation.ownGameReason));
+                .isEqualTo(Operation.Output.badRequest(GameEntry.ownGameReason));
         assertThat(events.published()).isEmpty();
     }
 
@@ -59,7 +62,7 @@ class JoinGameOperationTest {
         games.save(Game.waiting("game-1", "white-1").joinedBy("black-1", now));
 
         assertThat(join.execute(FakeInput.forGame("game-1", "third-1", "")))
-                .isEqualTo(Operation.Output.conflict(JoinGameOperation.notWaitingReason));
+                .isEqualTo(Operation.Output.conflict(GameEntry.notWaitingReason));
         assertThat(games.find("game-1").get().blackPlayerId()).isEqualTo(Optional.of("black-1"));
     }
 
@@ -69,6 +72,15 @@ class JoinGameOperationTest {
                 .isEqualTo(Operation.Output.notFound(RetrieveGameOperation.notFoundReason));
         assertThat(join.execute(FakeInput.withPathParam("id", "game-1")))
                 .isEqualTo(Operation.Output.badRequest(PlayerHeader.missingReason));
+        assertThat(events.published()).isEmpty();
+    }
+
+    @Test
+    void aPrivateRoomCannotBeJoinedByItsId() {
+        games.save(Game.waiting("game-1", "white-1", GameClock.unlimited(), new Room(Optional.empty(), Optional.of("K7P2QX"))));
+
+        assertThat(join.execute(FakeInput.forGame("game-1", "black-1", "")))
+                .isEqualTo(Operation.Output.forbidden(JoinGameOperation.privateRoomReason));
         assertThat(events.published()).isEmpty();
     }
 }

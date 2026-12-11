@@ -10,6 +10,7 @@ import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;
+import software.ulpgc.chess.architecture.model.Room;
 import software.ulpgc.chess.architecture.model.board.Piece;
 import software.ulpgc.chess.architecture.model.board.Square;
 import software.ulpgc.chess.architecture.ports.GameDeserializer;
@@ -57,7 +58,8 @@ class JsonGameSerializationTest {
         Move promotion = new Move(Square.of("a7"), Square.of("a8"), Optional.of(Piece.WhiteQueen));
         Game game = new Game("game-2", "white-1", Optional.of("black-1"), GameStatus.IN_PROGRESS,
                 Position.initial().after(kingPawn), List.of(kingPawn, promotion),
-                new GameClock(Optional.of(Duration.ofMinutes(5)), Duration.ofMillis(281_500), Duration.ofMinutes(5), Optional.of(Instant.parse("2026-11-28T12:00:00Z"))), 7);
+                new GameClock(Optional.of(Duration.ofMinutes(5)), Duration.ofMillis(281_500), Duration.ofMinutes(5), Optional.of(Instant.parse("2026-11-28T12:00:00Z"))),
+                new Room(Optional.of("Sala de Ana"), Optional.of("K7P2QX")), 7);
 
         assertThat(deserializer.deserialize(serializer.serialize(game))).isEqualTo(game);
     }

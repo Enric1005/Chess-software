@@ -1,5 +1,16 @@
 import { gameWith } from '../testing/games';
-import { colorOf, isFinished, isTurnOf, limitSecondsOf, opponentOf, remainingMillis, sideToMove } from './game';
+import {
+  colorOf,
+  isFinished,
+  isPrivateRoomOf,
+  isRoomNameTooLong,
+  isTurnOf,
+  limitSecondsOf,
+  opponentOf,
+  remainingMillis,
+  roomNameOf,
+  sideToMove,
+} from './game';
 
 describe('game', () => {
   const blackToMove = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
@@ -49,5 +60,26 @@ describe('game', () => {
   it('stops the clocks when the game is not being played', () => {
     expect(remainingMillis(gameWith({ status: 'CHECKMATE' }), 'white', 2_000)).toBe(300_000);
     expect(remainingMillis(gameWith({ status: 'WAITING' }), 'white', 2_000)).toBe(300_000);
+  });
+});
+
+describe('Room options', () => {
+  it('ignores the spaces around the name and treats a blank one as no name', () => {
+    expect(roomNameOf({ name: '  Sala de Ana ', isPrivate: false })).toBe('Sala de Ana');
+    expect(roomNameOf({ name: '   ', isPrivate: false })).toBeNull();
+  });
+
+  it('allows up to thirty characters', () => {
+    expect(isRoomNameTooLong({ name: 'ñ'.repeat(30), isPrivate: false })).toBe(false);
+    expect(isRoomNameTooLong({ name: 'x'.repeat(31), isPrivate: false })).toBe(true);
+  });
+
+  it('knows when the player waits in their own private room', () => {
+    const privateRoom = gameWith({ status: 'WAITING', blackPlayerId: null, code: 'K7P2QX' });
+
+    expect(isPrivateRoomOf(privateRoom, 'ana')).toBe(true);
+    expect(isPrivateRoomOf(privateRoom, 'luis')).toBe(false);
+    expect(isPrivateRoomOf({ ...privateRoom, status: 'IN_PROGRESS' }, 'ana')).toBe(false);
+    expect(isPrivateRoomOf({ ...privateRoom, code: null }, 'ana')).toBe(false);
   });
 });

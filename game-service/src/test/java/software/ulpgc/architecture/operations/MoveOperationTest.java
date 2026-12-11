@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.domain.ChessRules;
 import software.ulpgc.chess.architecture.model.Game;
+import software.ulpgc.chess.architecture.model.Room;
 import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.events.GameEnded;
 import software.ulpgc.chess.architecture.model.events.MoveMade;
@@ -114,7 +115,7 @@ class MoveOperationTest {
     void promotesWithThePieceInTheRequest() {
         FenPositionDeserializer fen = new FenPositionDeserializer(new FenBoardDeserializer(), new FenStateDeserializer());
         games.save(new Game("game-3", "white-1", Optional.of("black-1"), GameStatus.IN_PROGRESS,
-                fen.deserialize("7k/P7/8/8/8/8/8/K7 w - - 0 1"), List.of(), GameClock.unlimited(), 1));
+                fen.deserialize("7k/P7/8/8/8/8/8/K7 w - - 0 1"), List.of(), GameClock.unlimited(), Room.unnamedPublic(), 1));
 
         Operation.Output output = move.execute(FakeInput.forGame("game-3", "white-1", "{\"from\":\"a7\",\"to\":\"a8\",\"promotion\":\"Q\"}"));
 

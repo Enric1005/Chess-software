@@ -6,6 +6,7 @@ import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.events.GameEnded;
 import software.ulpgc.chess.architecture.operations.AbandonOperation;
 import software.ulpgc.chess.architecture.operations.JoinGameOperation;
+import software.ulpgc.chess.architecture.operations.support.GameEntry;
 import software.ulpgc.chess.architecture.operations.support.GameRepository;
 import software.ulpgc.chess.architecture.ports.Operation;
 
@@ -38,8 +39,8 @@ class AbandonOperationTest {
         games.save(Game.waiting("game-1", "white-1"));
         abandon.execute(FakeInput.forGame("game-1", "white-1", ""));
 
-        assertThat(new JoinGameOperation(games, () -> now, TestGameEvents.recordingInto(events, archive, () -> now)).execute(FakeInput.forGame("game-1", "black-1", "")))
-                .isEqualTo(Operation.Output.conflict(JoinGameOperation.notWaitingReason));
+        assertThat(new JoinGameOperation(games, new GameEntry(games, () -> now, TestGameEvents.recordingInto(events, archive, () -> now))).execute(FakeInput.forGame("game-1", "black-1", "")))
+                .isEqualTo(Operation.Output.conflict(GameEntry.notWaitingReason));
     }
 
     @Test

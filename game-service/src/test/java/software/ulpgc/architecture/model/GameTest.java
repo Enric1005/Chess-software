@@ -9,6 +9,7 @@ import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;
+import software.ulpgc.chess.architecture.model.Room;
 import software.ulpgc.chess.architecture.model.board.Square;
 
 import java.util.ArrayList;
@@ -35,7 +36,7 @@ class GameTest {
     @Test
     void keepsADefensiveCopyOfItsMoves() {
         List<Move> moves = new ArrayList<>(List.of(new Move(Square.of("e2"), Square.of("e4"))));
-        Game game = new Game("game-1", "white-1", Optional.of("black-1"), GameStatus.IN_PROGRESS, Position.initial(), moves, GameClock.unlimited(), 1);
+        Game game = new Game("game-1", "white-1", Optional.of("black-1"), GameStatus.IN_PROGRESS, Position.initial(), moves, GameClock.unlimited(), Room.unnamedPublic(), 1);
 
         moves.clear();
 
@@ -106,5 +107,16 @@ class GameTest {
         assertThat(waiting.clockReadAt(now.plusSeconds(60))).isEqualTo(waiting);
         assertThat(started.clockReadAt(now.plusSeconds(60)).clock().whiteRemaining()).isEqualTo(Duration.ofSeconds(540));
         assertThat(started.clockReadAt(now.plusSeconds(60)).version()).isEqualTo(started.version());
+    }
+
+    @Test
+    void hidesAPrivateRoomThatWaitsFromEveryoneButItsCreator() {
+        Game privateRoom = Game.waiting("game-1", "white-1", GameClock.unlimited(), new Room(Optional.empty(), Optional.of("K7P2QX")));
+        Game publicRoom = Game.waiting("game-2", "white-1");
+
+        assertThat(privateRoom.isHiddenFrom("black-1")).isTrue();
+        assertThat(privateRoom.isHiddenFrom("white-1")).isFalse();
+        assertThat(privateRoom.joinedBy("black-1", Instant.parse("2026-12-09T12:00:00Z")).isHiddenFrom("other-1")).isFalse();
+        assertThat(publicRoom.isHiddenFrom("black-1")).isFalse();
     }
 }
