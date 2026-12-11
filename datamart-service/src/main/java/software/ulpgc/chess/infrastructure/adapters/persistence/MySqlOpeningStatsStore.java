@@ -7,6 +7,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MySqlOpeningStatsStore implements OpeningStatsStore {
     private static final String createOpeningStats = """
@@ -19,6 +21,8 @@ public class MySqlOpeningStatsStore implements OpeningStatsStore {
     private static final String selectStats = "SELECT * FROM opening_stats WHERE opening = ?";
     private static final String replaceStats =
             "REPLACE INTO opening_stats (opening, played, white_wins, draws, black_wins) VALUES (?, ?, ?, ?, ?)";
+
+    private static final String selectMostPlayed = "SELECT * FROM opening_stats ORDER BY played DESC, opening LIMIT ?";
 
     private final MySqlDatabase database;
 
@@ -41,12 +45,32 @@ public class MySqlOpeningStatsStore implements OpeningStatsStore {
         database.run(connection -> replace(connection, stats));
     }
 
+    @Override
+    public List<OpeningStats> mostPlayed(int limit) {
+        return database.run(connection -> mostPlayedIn(connection, limit));
+    }
+
+    private List<OpeningStats> mostPlayedIn(Connection connection, int limit) throws SQLException {
+        PreparedStatement statement = connection.prepareStatement(selectMostPlayed);
+        statement.setInt(1, limit);
+        ResultSet rows = statement.executeQuery();
+        List<OpeningStats> openings = new ArrayList<>();
+        while (rows.next()) {
+            openings.add(statsOf(rows, rows.getString("opening")));
+        }
+        return openings;
+    }
+
     private OpeningStats statsIn(Connection connection, String opening) throws SQLException {
         PreparedStatement statement = connection.prepareStatement(selectStats);
         statement.setString(1, opening);
         ResultSet rows = statement.executeQuery();
         if (!rows.next()) return OpeningStats.empty(opening);
-        return new OpeningStats(opening, rows.getInt("played"), rows.getInt("white_wins"), rows.getInt("draws"), rows.getInt("black_wins"));
+        return statsOf(rows, opening);
+    }
+
+    private OpeningStats statsOf(ResultSet row, String opening) throws SQLException {
+        return new OpeningStats(opening, row.getInt("played"), row.getInt("white_wins"), row.getInt("draws"), row.getInt("black_wins"));
     }
 
     private int replace(Connection connection, OpeningStats stats) throws SQLException {

@@ -18,4 +18,20 @@ class PlayerStatsTest {
 
         assertThat(stats).isEqualTo(new PlayerStats("ana", 4, 2, 1, 1, 200));
     }
+
+    @Test
+    void givesTheRoundedWinPercentageAndAverageDuration() {
+        PlayerStats stats = new PlayerStats("ana", 3, 2, 0, 1, 100);
+
+        assertThat(stats.winPercentage()).isEqualTo(67);
+        assertThat(stats.averageDurationSeconds()).isEqualTo(33);
+    }
+
+    @Test
+    void givesZerosToAPlayerWithoutGames() {
+        PlayerStats stats = PlayerStats.empty("ana");
+
+        assertThat(stats.winPercentage()).isZero();
+        assertThat(stats.averageDurationSeconds()).isZero();
+    }
 }

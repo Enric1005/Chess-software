@@ -16,6 +16,16 @@ public record PlayerStats(String playerId, int played, int wins, int draws, int 
                 totalDurationSeconds + durationSeconds);
     }
 
+    public int winPercentage() {
+        if (played == 0) return 0;
+        return Math.round(wins * 100f / played);
+    }
+
+    public long averageDurationSeconds() {
+        if (played == 0) return 0;
+        return Math.round((double) totalDurationSeconds / played);
+    }
+
     private static int countOf(Outcome outcome, Outcome counted) {
         return outcome == counted ? 1 : 0;
     }

@@ -36,4 +36,14 @@ class MySqlOpeningStatsStoreTest {
 
         assertThat(store.openingStatsOf(opening)).isEqualTo(new OpeningStats(opening, 2, 1, 0, 1));
     }
+
+    @Test
+    void listsTheMostPlayedOpeningsFirst() {
+        OpeningStats mostPlayed = new OpeningStats(opening + "a", 1_000_001, 1, 0, 1_000_000);
+        OpeningStats secondMostPlayed = new OpeningStats(opening + "b", 1_000_000, 1_000_000, 0, 0);
+        store.save(secondMostPlayed);
+        store.save(mostPlayed);
+
+        assertThat(store.mostPlayed(2)).containsExactly(mostPlayed, secondMostPlayed);
+    }
 }

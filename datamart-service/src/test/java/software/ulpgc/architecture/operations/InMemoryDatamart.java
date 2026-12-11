@@ -7,7 +7,10 @@ import software.ulpgc.chess.architecture.ports.GameFactStore;
 import software.ulpgc.chess.architecture.ports.OpeningStatsStore;
 import software.ulpgc.chess.architecture.ports.PlayerStatsStore;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -44,5 +47,12 @@ public class InMemoryDatamart implements GameFactStore, PlayerStatsStore, Openin
     @Override
     public void save(OpeningStats stats) {
         openings.put(stats.opening(), stats);
+    }
+
+    @Override
+    public List<OpeningStats> mostPlayed(int limit) {
+        List<OpeningStats> sorted = new ArrayList<>(openings.values());
+        sorted.sort(Comparator.comparingInt(OpeningStats::played).reversed().thenComparing(OpeningStats::opening));
+        return List.copyOf(sorted.subList(0, Math.min(limit, sorted.size())));
     }
 }
