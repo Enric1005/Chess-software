@@ -94,6 +94,20 @@ services:
       mysql:
         condition: service_healthy
 
+  datamart-service:
+    build: ./datamart-service
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx128m
+      DATALAKE_PATH: /datalake
+      MYSQL_URL: jdbc:mysql://mysql:3306/datamart
+      MYSQL_USER: ${MYSQL_USER:-chess}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
+    volumes:
+      - ./datalake:/datalake:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+
   chess-frontend:
     build: ./chess-frontend
 

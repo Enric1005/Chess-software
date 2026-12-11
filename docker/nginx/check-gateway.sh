@@ -42,6 +42,7 @@ expect "entrar con la cuenta sin token" "true" "$([ -n "$spectatorToken" ] && ec
 
 expect "ruta protegida sin token" "401" "$(status "$api/games?status=WAITING")"
 expect "ruta protegida con token falso" "401" "$(status -H 'Authorization: Bearer token-falso' "$api/games?status=WAITING")"
+expect "estadísticas sin token" "401" "$(status "$api/stats/players/$guestPlayer")"
 expect "ruta protegida con token válido" "200" "$(status -H "Authorization: Bearer $guestToken" "$api/games?status=WAITING")"
 
 room="$(curl -s -X POST -H "Authorization: Bearer $guestToken" -H 'X-Player-Id: jugador-falso' "$api/games?minutes=5")"
